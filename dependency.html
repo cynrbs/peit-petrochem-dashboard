@@ -362,10 +362,10 @@
 
   <div class="pub-main-title" id="mainPageTitle">Trade Dependency & Market Risk Analytics — Export (FOB)</div>
 
-  <!-- SECTION 1: RISK QUADRANT BUBBLE CHART -->
+  <!-- SECTION 1: RISK QUADRANT / SHARE DISTRIBUTION -->
   <div class="sec-block">
     <div class="sec-header">
-      <div class="sec-title">1. Market Concentration & Growth Quadrant (Share % vs. YoY Growth %)</div>
+      <div class="sec-title" id="quadSecTitle">1. Market Concentration & Growth Quadrant (Share % vs. YoY Growth %)</div>
       <div class="ctrl-left no-print">
         <span style="font-size:12px; color:#475569; font-weight:600;">Filter Polymer:</span>
         <select id="selQuadPoly" class="ctrl-sel">
@@ -384,7 +384,7 @@
 
     <div class="quad-grid">
       <div class="quad-chart-box">
-        <div id="quadChart" style="height:350px;"></div>
+        <div id="quadChart" style="height:360px;"></div>
       </div>
       <div class="quad-insight-box" id="quadInsights"></div>
     </div>
@@ -673,82 +673,126 @@ function renderQuadrantOnly() {
     points.push({ sr, tons, share, yoyPct, yoyClamped });
   });
 
-  // เรียงตาม Share จากมากไปน้อย เพื่อสลับตำแหน่งป้ายชื่อ บน/ล่าง ไม่ให้ข้อความชนกัน
   points.sort((a, b) => b.share - a.share);
 
-  const labelPositions = [];
-  let toggleTop = true;
-  points.forEach((p, idx) => {
-    if (p.share < 4) {
-      labelPositions.push("top center");
-      return;
-    }
-    if (idx > 0 && Math.abs(points[idx - 1].share - p.share) < 7 && Math.abs(points[idx - 1].yoyClamped - p.yoyClamped) < 25) {
-      toggleTop = !toggleTop;
-    } else {
-      toggleTop = true;
-    }
-    labelPositions.push(toggleTop ? "top center" : "bottom center");
-  });
+  const yVals = points.map(p => p.yoyClamped);
+  const minYRaw = yVals.length > 0 ? Math.min(...yVals) : 0;
+  const maxYRaw = yVals.length > 0 ? Math.max(...yVals) : 0;
+  const hasRealYoY = yoyMat.hasData && (Math.abs(minYRaw) > 0.1 || Math.abs(maxYRaw) > 0.1);
 
-  const maxTons = Math.max(...points.map(p => p.tons), 1);
   const colors = points.map(p => {
-    if (p.share >= 30 && p.yoyPct < 0) return "#DC2626";
+    if (p.share >= 30 && p.yoyPct < 0 && hasRealYoY) return "#DC2626";
     if (p.share >= 30) return "#1F497D";
     if (p.share >= 10) return "#D97706";
     return "#16A34A";
   });
 
-  // ปรับสเกลแกน Y ให้พอดีกับข้อมูลจริง (ไม่กว้างเกินไปเวลา YoY เป็น 0%)
-  const yVals = points.map(p => p.yoyClamped);
-  const minYRaw = yVals.length > 0 ? Math.min(...yVals) : 0;
-  const maxYRaw = yVals.length > 0 ? Math.max(...yVals) : 0;
-  const hasRealYoY = yoyMat.hasData && (Math.abs(minYRaw) > 0.1 || Math.abs(maxYRaw) > 0.1);
-  const yRange = hasRealYoY
-    ? [Math.min(-25, Math.floor(minYRaw * 1.25)), Math.max(30, Math.ceil(maxYRaw * 1.25))]
-    : [-25, 25];
+  if (!hasRealYoY) {
+    // กรณีปีฐาน (เช่น 2024) ที่ยังไม่มี YoY: แสดงเป็นกราฟแท่งแนวนอนเปรียบเทียบ Share % พร้อมเส้น 10% และ 30% ไม่ทับกันเลย 100%
+    document.getElementById("quadSecTitle").textContent = "1. Regional Market Concentration & Dependency Share (%) — Base Year View";
+    const barPts = [...points].filter(p => p.share >= 0.5).reverse();
+    const maxX = Math.max(40, ...barPts.map(p => p.share + 10));
 
-  Plotly.newPlot("quadChart", [{
-    x: points.map(p => p.share),
-    y: points.map(p => p.yoyClamped),
-    text: points.map(p => p.share >= 4 ? `${p.sr} (${Math.round(p.share)}%)` : ""),
-    textposition: labelPositions,
-    customdata: points.map(p => [
-      p.sr,
-      Math.round(p.tons).toLocaleString("en-US"),
-      p.share.toFixed(1),
-      yoyMat.hasData ? `${p.yoyPct >= 0 ? "+" : ""}${p.yoyPct.toFixed(1)}%` : "N/A (No Prev Year Data)"
-    ]),
-    mode: "markers+text",
-    cliponaxis: false,
-    textfont: { size: 11, color: "#1E293B" },
-    marker: {
-      size: points.map(p => Math.max(14, Math.sqrt(p.tons / maxTons) * 50)),
-      color: colors,
-      opacity: 0.85,
-      line: { color: "#fff", width: 1.5 }
-    },
-    hovertemplate: "<b>%{customdata[0]}</b><br>Share: %{customdata[2]}%<br>Volume: %{customdata[1]} tons<br>YoY Growth: %{customdata[3]}<extra></extra>"
-  }], {
-    title: {
-      text: hasRealYoY
-        ? `${polyName} — Market Share (%) vs. YoY Growth (%)`
-        : `${polyName} — Market Share (%) Distribution (YoY Baseline N/A)`,
-      font: { size: 13.5, color: "#1F497D" }
-    },
-    margin: { t: 42, b: 44, l: 52, r: 24 },
-    xaxis: { title: "Market Share / Dependency (%)", range: [-3, Math.max(45, ...points.map(p => p.share + 8))], gridcolor: "#E2E8F0" },
-    yaxis: { title: "YoY Growth (%)", range: yRange, zeroline: true, zerolinecolor: "#64748B", gridcolor: "#E2E8F0" },
-    shapes: [
-      { type: "line", x0: 10, x1: 10, y0: yRange[0], y1: yRange[1], line: { color: "#94A3B8", width: 1, dash: "dot" } },
-      { type: "line", x0: 30, x1: 30, y0: yRange[0], y1: yRange[1], line: { color: "#DC2626", width: 1.5, dash: "dash" } }
-    ],
-    annotations: [
+    Plotly.newPlot("quadChart", [{
+      type: "bar",
+      orientation: "h",
+      x: barPts.map(p => p.share),
+      y: barPts.map(p => p.sr),
+      text: barPts.map(p => `${p.share.toFixed(1)}% (${Math.round(p.tons).toLocaleString("en-US")} t)`),
+      textposition: "outside",
+      cliponaxis: false,
+      marker: {
+        color: barPts.map(p => p.share >= 30 ? "#1F497D" : (p.share >= 10 ? "#D97706" : "#16A34A"))
+      },
+      hovertemplate: "<b>%{y}</b><br>Share: %{x:.1f}%<extra></extra>"
+    }], {
+      title: { text: `${polyName} — Regional Dependency Share (%) (YoY Baseline N/A)`, font: { size: 13.5, color: "#1F497D" } },
+      margin: { t: 40, b: 40, l: 175, r: 95 },
+      xaxis: { title: "Market Share / Dependency (%)", range: [0, maxX], gridcolor: "#E2E8F0" },
+      yaxis: { tickfont: { size: 11.5, color: "#1E293B" } },
+      shapes: [
+        { type: "line", x0: 10, x1: 10, y0: -0.5, y1: barPts.length - 0.5, line: { color: "#94A3B8", width: 1.2, dash: "dot" } },
+        { type: "line", x0: 30, x1: 30, y0: -0.5, y1: barPts.length - 0.5, line: { color: "#DC2626", width: 1.5, dash: "dash" } }
+      ],
+      annotations: [
+        { x: 10, y: 1.03, yref: "paper", text: "Medium (10%)", showarrow: false, font: { size: 10, color: "#64748B" } },
+        { x: 30, y: 1.03, yref: "paper", text: "High Risk (30%)", showarrow: false, font: { size: 10, color: "#DC2626" } }
+      ],
+      plot_bgcolor: "#F8FAFC",
+      paper_bgcolor: "transparent"
+    }, { responsive: true, displayModeBar: false });
+  } else {
+    // กรณีมี YoY (เช่น ปี 2025–2026): แสดง Bubble Quadrant พร้อมเส้นลากชี้ป้ายชื่อ (Leader Lines) ไม่ให้ทับกัน
+    document.getElementById("quadSecTitle").textContent = "1. Market Concentration & Growth Quadrant (Share % vs. YoY Growth %)";
+    const maxTons = Math.max(...points.map(p => p.tons), 1);
+    const yRange = [Math.min(-25, Math.floor(minYRaw * 1.25)), Math.max(30, Math.ceil(maxYRaw * 1.25))];
+
+    // สร้าง Leader Line Annotations พร้อมกระจายระดับความสูงอัตโนมัติสำหรับจุดที่ Share >= 3%
+    const calloutSlots = [
+      { ax: 28, ay: -42 },
+      { ax: -32, ay: 44 },
+      { ax: 42, ay: -68 },
+      { ax: -42, ay: 68 }
+    ];
+    const annotations = [
       { x: 30, y: 1.03, yref: "paper", text: "High Risk Threshold (30%)", showarrow: false, font: { size: 10, color: "#DC2626" } }
-    ],
-    plot_bgcolor: "#F8FAFC",
-    paper_bgcolor: "transparent"
-  }, { responsive: true, displayModeBar: false });
+    ];
+
+    let slotIdx = 0;
+    points.forEach(p => {
+      if (p.share < 3.0) return;
+      const slot = calloutSlots[slotIdx % calloutSlots.length];
+      slotIdx++;
+      annotations.push({
+        x: p.share,
+        y: p.yoyClamped,
+        text: `<b>${p.sr}</b> (${Math.round(p.share)}%)`,
+        showarrow: true,
+        arrowhead: 2,
+        arrowsize: 0.8,
+        arrowwidth: 1.1,
+        arrowcolor: "#64748B",
+        ax: slot.ax,
+        ay: slot.ay,
+        bgcolor: "rgba(255,255,255,0.88)",
+        bordercolor: "#CBD5E1",
+        borderwidth: 0.8,
+        borderpad: 2,
+        font: { size: 10.5, color: "#1E293B" }
+      });
+    });
+
+    Plotly.newPlot("quadChart", [{
+      x: points.map(p => p.share),
+      y: points.map(p => p.yoyClamped),
+      customdata: points.map(p => [
+        p.sr,
+        Math.round(p.tons).toLocaleString("en-US"),
+        p.share.toFixed(1),
+        `${p.yoyPct >= 0 ? "+" : ""}${p.yoyPct.toFixed(1)}%`
+      ]),
+      mode: "markers",
+      marker: {
+        size: points.map(p => Math.max(14, Math.sqrt(p.tons / maxTons) * 50)),
+        color: colors,
+        opacity: 0.85,
+        line: { color: "#fff", width: 1.5 }
+      },
+      hovertemplate: "<b>%{customdata[0]}</b><br>Share: %{customdata[2]}%<br>Volume: %{customdata[1]} tons<br>YoY Growth: %{customdata[3]}<extra></extra>"
+    }], {
+      title: { text: `${polyName} — Market Share (%) vs. YoY Growth (%)`, font: { size: 13.5, color: "#1F497D" } },
+      margin: { t: 42, b: 44, l: 52, r: 28 },
+      xaxis: { title: "Market Share / Dependency (%)", range: [-3, Math.max(45, ...points.map(p => p.share + 10))], gridcolor: "#E2E8F0" },
+      yaxis: { title: "YoY Growth (%)", range: yRange, zeroline: true, zerolinecolor: "#64748B", gridcolor: "#E2E8F0" },
+      shapes: [
+        { type: "line", x0: 10, x1: 10, y0: yRange[0], y1: yRange[1], line: { color: "#94A3B8", width: 1, dash: "dot" } },
+        { type: "line", x0: 30, x1: 30, y0: yRange[0], y1: yRange[1], line: { color: "#DC2626", width: 1.5, dash: "dash" } }
+      ],
+      annotations: annotations,
+      plot_bgcolor: "#F8FAFC",
+      paper_bgcolor: "transparent"
+    }, { responsive: true, displayModeBar: false });
+  }
 
   // Insight Cards
   const insBox = document.getElementById("quadInsights");
@@ -764,7 +808,7 @@ function renderQuadrantOnly() {
     <div class="ins-card ${top1 && top1.share >= 30 ? 'high-risk' : ''}">
       <div class="ins-lbl">#1 Dominant Region</div>
       <div class="ins-val">${top1 ? `${top1.sr} (${top1.share.toFixed(1)}%)` : "-"}</div>
-      <div style="font-size:11.5px; color:#475569;">${top1 ? `${Math.round(top1.tons).toLocaleString("en-US")} tons${yoyMat.hasData ? ` | YoY ${top1.yoyPct >= 0 ? '+' : ''}${top1.yoyPct.toFixed(1)}%` : ""}` : ""}</div>
+      <div style="font-size:11.5px; color:#475569;">${top1 ? `${Math.round(top1.tons).toLocaleString("en-US")} tons${hasRealYoY ? ` | YoY ${top1.yoyPct >= 0 ? '+' : ''}${top1.yoyPct.toFixed(1)}%` : ""}` : ""}</div>
     </div>
     <div class="ins-card ${highRiskMarkets.length > 0 ? 'high-risk' : ''}">
       <div class="ins-lbl">High Concentration Markets (★★★ ≥30%)</div>
@@ -772,7 +816,7 @@ function renderQuadrantOnly() {
     </div>
     <div class="ins-card growth">
       <div class="ins-lbl">Fastest Growing Key Market (≥3% Share)</div>
-      <div class="ins-val">${fastGrowth && yoyMat.hasData ? `${fastGrowth.sr} (${fastGrowth.yoyPct >= 0 ? '+' : ''}${fastGrowth.yoyPct.toFixed(1)}% YoY)` : "N/A (No YoY Baseline)"}</div>
+      <div class="ins-val">${fastGrowth && hasRealYoY ? `${fastGrowth.sr} (${fastGrowth.yoyPct >= 0 ? '+' : ''}${fastGrowth.yoyPct.toFixed(1)}% YoY)` : "N/A (Base Year)"}</div>
     </div>
   `;
 }
