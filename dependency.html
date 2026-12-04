@@ -384,7 +384,7 @@
 
     <div class="quad-grid">
       <div class="quad-chart-box">
-        <div id="quadChart" style="height:340px;"></div>
+        <div id="quadChart" style="height:350px;"></div>
       </div>
       <div class="quad-insight-box" id="quadInsights"></div>
     </div>
@@ -432,9 +432,9 @@
 
     <div class="legend-bar" id="legendBar">
       <span><strong>Dependency Level:</strong></span>
-      <span><span class="swatch" style="background:#1F497D;"></span> ★★★ High ($\ge 30\%$)</span>
-      <span><span class="swatch" style="background:#93C5FD;"></span> ★★ Medium ($10\%\text{–}29\%$)</span>
-      <span><span class="swatch" style="background:#EFF6FF;"></span> ★ Low ($1\%\text{–}9\%$)</span>
+      <span><span class="swatch" style="background:#1F497D;"></span> ★★★ High (≥30%)</span>
+      <span><span class="swatch" style="background:#93C5FD;"></span> ★★ Medium (10%–29%)</span>
+      <span><span class="swatch" style="background:#EFF6FF;"></span> ★ Low (1%–9%)</span>
       <span><span class="swatch" style="background:#FFFFFF;"></span> - (&lt;0.5% or No Trade)</span>
       <span style="margin-left:auto; color:#64748B;">* คลิกที่ช่องในตารางเพื่อดูสัดส่วนรายประเทศในภูมิภาคนั้น</span>
     </div>
@@ -444,7 +444,7 @@
     <div>
       <div><strong>Source:</strong> Ministry of Commerce</div>
       <div><strong>Notes:</strong> 1. Shares are derived from total trade volume by country/region. LDPE and LLDPE are reported separately.</div>
-      <div style="padding-left:36px;">2. Dependency levels: ★★★ High ($\ge 30\%$), ★★ Medium ($10\%\text{–}29\%$), ★ Low ($1\%\text{–}9\%$).</div>
+      <div style="padding-left:36px;">2. Dependency levels: ★★★ High (≥30%), ★★ Medium (10%–29%), ★ Low (1%–9%).</div>
     </div>
     <div style="font-weight:700; color:#1F497D;">PEIT FOCUS Statistics</div>
   </div>
@@ -598,14 +598,11 @@ function getPeriodYMs() {
   return { curYMs, yoyYMs };
 }
 
-// Aggregate matrix for a given direction ("Export" or "Import")
 function buildMatrix(ymArray, dirStr) {
   const dirCode = dirStr === "Import" ? 0 : 1;
-  // regPolyTons[subReg][polyIdx (0..8)]
   const regPolyTons = {};
   PAYLOAD.all_subregions.forEach(sr => { regPolyTons[sr] = new Array(9).fill(0); });
   const polyTotals = new Array(9).fill(0);
-  // countryBreakdown[subReg][polyIdx][countryName]
   const countryBreakdown = {};
   PAYLOAD.all_subregions.forEach(sr => {
     countryBreakdown[sr] = Array.from({ length: 9 }, () => ({}));
@@ -672,55 +669,91 @@ function renderQuadrantOnly() {
     const share = (tons / totPoly) * 100;
     const prevTons = yoyMat.hasData ? yoyMat.regPolyTons[sr][pIdx] : 0;
     let yoyPct = (prevTons > 0) ? ((tons - prevTons) / prevTons) * 100 : 0;
-    // Clamp extreme YoY spikes for clean visual scaling while keeping exact value in hover
     const yoyClamped = Math.max(-100, Math.min(200, yoyPct));
     points.push({ sr, tons, share, yoyPct, yoyClamped });
   });
 
+  // เรียงตาม Share จากมากไปน้อย เพื่อสลับตำแหน่งป้ายชื่อ บน/ล่าง ไม่ให้ข้อความชนกัน
+  points.sort((a, b) => b.share - a.share);
+
+  const labelPositions = [];
+  let toggleTop = true;
+  points.forEach((p, idx) => {
+    if (p.share < 4) {
+      labelPositions.push("top center");
+      return;
+    }
+    if (idx > 0 && Math.abs(points[idx - 1].share - p.share) < 7 && Math.abs(points[idx - 1].yoyClamped - p.yoyClamped) < 25) {
+      toggleTop = !toggleTop;
+    } else {
+      toggleTop = true;
+    }
+    labelPositions.push(toggleTop ? "top center" : "bottom center");
+  });
+
   const maxTons = Math.max(...points.map(p => p.tons), 1);
   const colors = points.map(p => {
-    if (p.share >= 30 && p.yoyPct < 0) return "#DC2626"; // High Dependency + Declining
-    if (p.share >= 30) return "#1F497D"; // High Dependency + Growing
-    if (p.share >= 10) return "#D97706"; // Medium Dependency
-    return "#16A34A"; // Low Dependency / Diversification
+    if (p.share >= 30 && p.yoyPct < 0) return "#DC2626";
+    if (p.share >= 30) return "#1F497D";
+    if (p.share >= 10) return "#D97706";
+    return "#16A34A";
   });
+
+  // ปรับสเกลแกน Y ให้พอดีกับข้อมูลจริง (ไม่กว้างเกินไปเวลา YoY เป็น 0%)
+  const yVals = points.map(p => p.yoyClamped);
+  const minYRaw = yVals.length > 0 ? Math.min(...yVals) : 0;
+  const maxYRaw = yVals.length > 0 ? Math.max(...yVals) : 0;
+  const hasRealYoY = yoyMat.hasData && (Math.abs(minYRaw) > 0.1 || Math.abs(maxYRaw) > 0.1);
+  const yRange = hasRealYoY
+    ? [Math.min(-25, Math.floor(minYRaw * 1.25)), Math.max(30, Math.ceil(maxYRaw * 1.25))]
+    : [-25, 25];
 
   Plotly.newPlot("quadChart", [{
     x: points.map(p => p.share),
     y: points.map(p => p.yoyClamped),
     text: points.map(p => p.share >= 4 ? `${p.sr} (${Math.round(p.share)}%)` : ""),
-    customdata: points.map(p => [p.sr, Math.round(p.tons).toLocaleString("en-US"), p.share.toFixed(1), p.yoyPct.toFixed(1)]),
+    textposition: labelPositions,
+    customdata: points.map(p => [
+      p.sr,
+      Math.round(p.tons).toLocaleString("en-US"),
+      p.share.toFixed(1),
+      yoyMat.hasData ? `${p.yoyPct >= 0 ? "+" : ""}${p.yoyPct.toFixed(1)}%` : "N/A (No Prev Year Data)"
+    ]),
     mode: "markers+text",
-    textposition: "top center",
+    cliponaxis: false,
     textfont: { size: 11, color: "#1E293B" },
     marker: {
-      size: points.map(p => Math.max(14, Math.sqrt(p.tons / maxTons) * 52)),
+      size: points.map(p => Math.max(14, Math.sqrt(p.tons / maxTons) * 50)),
       color: colors,
       opacity: 0.85,
       line: { color: "#fff", width: 1.5 }
     },
-    hovertemplate: "<b>%{customdata[0]}</b><br>Share: %{customdata[2]}%<br>Volume: %{customdata[1]} tons<br>YoY Growth: %{customdata[3]}%<extra></extra>"
+    hovertemplate: "<b>%{customdata[0]}</b><br>Share: %{customdata[2]}%<br>Volume: %{customdata[1]} tons<br>YoY Growth: %{customdata[3]}<extra></extra>"
   }], {
-    title: { text: `${polyName} — Market Share (%) vs. YoY Growth (%)`, font: { size: 13.5, color: "#1F497D" } },
-    margin: { t: 38, b: 44, l: 52, r: 20 },
+    title: {
+      text: hasRealYoY
+        ? `${polyName} — Market Share (%) vs. YoY Growth (%)`
+        : `${polyName} — Market Share (%) Distribution (YoY Baseline N/A)`,
+      font: { size: 13.5, color: "#1F497D" }
+    },
+    margin: { t: 42, b: 44, l: 52, r: 24 },
     xaxis: { title: "Market Share / Dependency (%)", range: [-3, Math.max(45, ...points.map(p => p.share + 8))], gridcolor: "#E2E8F0" },
-    yaxis: { title: "YoY Growth (%)", zeroline: true, zerolinecolor: "#64748B", gridcolor: "#E2E8F0" },
+    yaxis: { title: "YoY Growth (%)", range: yRange, zeroline: true, zerolinecolor: "#64748B", gridcolor: "#E2E8F0" },
     shapes: [
-      { type: "line", x0: 10, x1: 10, y0: -110, y1: 210, line: { color: "#94A3B8", width: 1, dash: "dot" } },
-      { type: "line", x0: 30, x1: 30, y0: -110, y1: 210, line: { color: "#DC2626", width: 1.5, dash: "dash" } }
+      { type: "line", x0: 10, x1: 10, y0: yRange[0], y1: yRange[1], line: { color: "#94A3B8", width: 1, dash: "dot" } },
+      { type: "line", x0: 30, x1: 30, y0: yRange[0], y1: yRange[1], line: { color: "#DC2626", width: 1.5, dash: "dash" } }
     ],
     annotations: [
-      { x: 30, y: 1.02, yref: "paper", text: "High Risk Threshold (30%)", showarrow: false, font: { size: 10, color: "#DC2626" } }
+      { x: 30, y: 1.03, yref: "paper", text: "High Risk Threshold (30%)", showarrow: false, font: { size: 10, color: "#DC2626" } }
     ],
     plot_bgcolor: "#F8FAFC",
     paper_bgcolor: "transparent"
   }, { responsive: true, displayModeBar: false });
 
-  // Build Insight Cards on the right
+  // Insight Cards
   const insBox = document.getElementById("quadInsights");
-  const sortedByShare = [...points].sort((a, b) => b.share - a.share);
-  const top1 = sortedByShare[0];
-  const highRiskMarkets = sortedByShare.filter(p => p.share >= 30);
+  const top1 = points[0];
+  const highRiskMarkets = points.filter(p => p.share >= 30);
   const fastGrowth = [...points].filter(p => p.share >= 3).sort((a, b) => b.yoyPct - a.yoyPct)[0];
 
   insBox.innerHTML = `
@@ -731,7 +764,7 @@ function renderQuadrantOnly() {
     <div class="ins-card ${top1 && top1.share >= 30 ? 'high-risk' : ''}">
       <div class="ins-lbl">#1 Dominant Region</div>
       <div class="ins-val">${top1 ? `${top1.sr} (${top1.share.toFixed(1)}%)` : "-"}</div>
-      <div style="font-size:11.5px; color:#475569;">${top1 ? `${Math.round(top1.tons).toLocaleString("en-US")} tons | YoY ${top1.yoyPct >= 0 ? '+' : ''}${top1.yoyPct.toFixed(1)}%` : ""}</div>
+      <div style="font-size:11.5px; color:#475569;">${top1 ? `${Math.round(top1.tons).toLocaleString("en-US")} tons${yoyMat.hasData ? ` | YoY ${top1.yoyPct >= 0 ? '+' : ''}${top1.yoyPct.toFixed(1)}%` : ""}` : ""}</div>
     </div>
     <div class="ins-card ${highRiskMarkets.length > 0 ? 'high-risk' : ''}">
       <div class="ins-lbl">High Concentration Markets (★★★ ≥30%)</div>
@@ -739,7 +772,7 @@ function renderQuadrantOnly() {
     </div>
     <div class="ins-card growth">
       <div class="ins-lbl">Fastest Growing Key Market (≥3% Share)</div>
-      <div class="ins-val">${fastGrowth ? `${fastGrowth.sr} (${fastGrowth.yoyPct >= 0 ? '+' : ''}${fastGrowth.yoyPct.toFixed(1)}% YoY)` : "-"}</div>
+      <div class="ins-val">${fastGrowth && yoyMat.hasData ? `${fastGrowth.sr} (${fastGrowth.yoyPct >= 0 ? '+' : ''}${fastGrowth.yoyPct.toFixed(1)}% YoY)` : "N/A (No YoY Baseline)"}</div>
     </div>
   `;
 }
@@ -749,7 +782,6 @@ function renderHeatmapTable() {
   const tbody = document.getElementById("heatmapBody");
   tbody.innerHTML = "";
 
-  // Update Legend Bar based on metric
   const legendBar = document.getElementById("legendBar");
   if (currentMetric === "share") {
     legendBar.innerHTML = `
