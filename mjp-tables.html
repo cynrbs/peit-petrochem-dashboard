@@ -369,7 +369,9 @@ let exportSnapshot = {
   countryTotal: null,
   regionRows: [],
   regionTotal: null,
-  prevHeader: "Vol MoM (%)"
+  hasPrevCol: true,
+  prevHeader: "Vol MoM (%)",
+  valLabel: "CIF Value"
 };
 
 function init() {
@@ -504,14 +506,14 @@ function getPeriodYMs() {
       if (availSet.has(ym0)) yoyYMs.push(ym0);
     }
     currentPeriodTitle = m === 1 ? `YTD Jan ${yr}` : `YTD Jan–${MONTH_SHORT[m]} ${yr}`;
-    prevHeader = "Prev Period";
+    prevHeader = "";
   } else {
     const monthsInYr = PAYLOAD.ym_list.filter(x => x.y === yr).map(x => x.m);
     curYMs = monthsInYr.map(m => `${yr}-${String(m).padStart(2, "0")}`);
     yoyYMs = monthsInYr.map(m => `${yr - 1}-${String(m).padStart(2, "0")}`).filter(ym => availSet.has(ym));
     const maxM = monthsInYr.length > 0 ? Math.max(...monthsInYr) : 12;
     currentPeriodTitle = maxM === 12 ? `Full Year ${yr}` : `Annual ${yr} (Jan–${MONTH_SHORT[maxM]})`;
-    prevHeader = "Prev Year";
+    prevHeader = "";
   }
   return { curYMs, prevYMs, yoyYMs, prevHeader };
 }
@@ -604,7 +606,7 @@ function aggregatePeriod(ymArray, dirStr, polyViewVal) {
   return { hasData, numCols, countryVals, regionVals, grandCols, grandTotT, grandTotB };
 }
 
-function buildTableHeaders(theadId, firstColTitle, colDefs, valHeaderLabel, prevHeaderLabel) {
+function buildTableHeaders(theadId, firstColTitle, colDefs, valHeaderLabel, hasPrevCol, prevHeaderLabel) {
   const thead = document.getElementById(theadId);
   let row1 = `<tr><th rowspan="2" class="col-entity">${firstColTitle}</th>`;
   let row2 = `<tr>`;
@@ -619,11 +621,12 @@ function buildTableHeaders(theadId, firstColTitle, colDefs, valHeaderLabel, prev
     row2 += `<th class="${subCls}">Volume<br>(t)</th><th class="${subCls}">${valHeaderLabel}<br>(THB '000)</th>`;
   });
 
-  row1 += `<th colspan="4" class="th-grp-tot">Total (${colDefs.length > 1 ? "Selected Scope" : colDefs[0].title})</th></tr>`;
+  const totColspan = hasPrevCol ? 4 : 3;
+  row1 += `<th colspan="${totColspan}" class="th-grp-tot">Total (${colDefs.length > 1 ? "Selected Scope" : colDefs[0].title})</th></tr>`;
   row2 += `
     <th class="th-sub-tot">Volume<br>(t)</th>
     <th class="th-sub-tot">${valHeaderLabel}<br>(THB '000)</th>
-    <th class="th-sub-tot pct">${prevHeaderLabel}</th>
+    ${hasPrevCol ? `<th class="th-sub-tot pct">${prevHeaderLabel}</th>` : ""}
     <th class="th-sub-tot pct">Vol YoY<br>(%)</th>
   </tr>`;
 
@@ -660,8 +663,8 @@ function renderAll() {
       `Drill-Down View: ${pg.name} — Broken down into ${colDefs.length} HS Codes + Total & Trend`;
   }
 
-  buildTableHeaders("theadCountry", "COUNTRY", colDefs, valLabel, prevHeader);
-  buildTableHeaders("theadRegion", "CONTINENT / REGION", colDefs, valLabel, prevHeader);
+  buildTableHeaders("theadCountry", "COUNTRY", colDefs, valLabel, hasPrevMode, prevHeader);
+  buildTableHeaders("theadRegion", "CONTINENT / REGION", colDefs, valLabel, hasPrevMode, prevHeader);
 
   const cur = aggregatePeriod(curYMs, currentDir, polyViewVal);
   const prev = hasPrevMode ? aggregatePeriod(prevYMs, currentDir, polyViewVal) : { hasData: false, countryVals: {}, regionVals: {}, grandTotT: 0 };
@@ -688,7 +691,7 @@ function renderAll() {
     const pTotT = prev.hasData && prev.countryVals[cIdx] ? prev.countryVals[cIdx].totT : 0;
     const yTotT = yoy.hasData && yoy.countryVals[cIdx] ? yoy.countryVals[cIdx].totT : 0;
 
-    const prevObj = hasPrevMode ? formatTrendObj(d.totT, pTotT, prev.hasData) : { text: "-", cls: "trend-flat" };
+    const prevObj = hasPrevMode ? formatTrendObj(d.totT, pTotT, prev.hasData) : null;
     const yoyObj = formatTrendObj(d.totT, yTotT, yoy.hasData);
 
     const tr = document.createElement("tr");
@@ -709,17 +712,21 @@ function renderAll() {
     html += `
       <td class="col-tot-num">${sTotT}</td>
       <td class="col-tot-num">${sTotB}</td>
-      <td class="col-tot-pct ${prevObj.cls}">${prevObj.text}</td>
+      ${hasPrevMode ? `<td class="col-tot-pct ${prevObj.cls}">${prevObj.text}</td>` : ""}
       <td class="col-tot-pct ${yoyObj.cls}">${yoyObj.text}</td>
     `;
-    rowFlat.push(sTotT, sTotB, prevObj.text, yoyObj.text);
+    if (hasPrevMode) {
+      rowFlat.push(sTotT, sTotB, prevObj.text, yoyObj.text);
+    } else {
+      rowFlat.push(sTotT, sTotB, yoyObj.text);
+    }
 
     tr.innerHTML = html;
     tbodyC.appendChild(tr);
     exportCountryRows.push(rowFlat);
   });
 
-  const totPrevObj = hasPrevMode ? formatTrendObj(cur.grandTotT, prev.grandTotT, prev.hasData) : { text: "-", cls: "trend-flat" };
+  const totPrevObj = hasPrevMode ? formatTrendObj(cur.grandTotT, prev.grandTotT, prev.hasData) : null;
   const totYoyObj = formatTrendObj(cur.grandTotT, yoy.grandTotT, yoy.hasData);
   const trCTot = document.createElement("tr");
   trCTot.className = "total-row";
@@ -734,10 +741,14 @@ function renderAll() {
   totHtml += `
     <td class="col-num">${formatPubVal(cur.grandTotT)}</td>
     <td class="col-num">${formatPubVal(cur.grandTotB)}</td>
-    <td style="text-align:center;" class="${totPrevObj.cls}">${totPrevObj.text}</td>
+    ${hasPrevMode ? `<td style="text-align:center;" class="${totPrevObj.cls}">${totPrevObj.text}</td>` : ""}
     <td style="text-align:center;" class="${totYoyObj.cls}">${totYoyObj.text}</td>
   `;
-  totFlat.push(formatPubVal(cur.grandTotT), formatPubVal(cur.grandTotB), totPrevObj.text, totYoyObj.text);
+  if (hasPrevMode) {
+    totFlat.push(formatPubVal(cur.grandTotT), formatPubVal(cur.grandTotB), totPrevObj.text, totYoyObj.text);
+  } else {
+    totFlat.push(formatPubVal(cur.grandTotT), formatPubVal(cur.grandTotB), totYoyObj.text);
+  }
   trCTot.innerHTML = totHtml;
   tbodyC.appendChild(trCTot);
 
@@ -757,7 +768,7 @@ function renderAll() {
     const pTotT = prev.hasData && prev.regionVals[rName] ? prev.regionVals[rName].totT : 0;
     const yTotT = yoy.hasData && yoy.regionVals[rName] ? yoy.regionVals[rName].totT : 0;
 
-    const prevObj = hasPrevMode ? formatTrendObj(d.totT, pTotT, prev.hasData) : { text: "-", cls: "trend-flat" };
+    const prevObj = hasPrevMode ? formatTrendObj(d.totT, pTotT, prev.hasData) : null;
     const yoyObj = formatTrendObj(d.totT, yTotT, yoy.hasData);
 
     const tr = document.createElement("tr");
@@ -778,10 +789,14 @@ function renderAll() {
     html += `
       <td class="col-tot-num">${sTotT}</td>
       <td class="col-tot-num">${sTotB}</td>
-      <td class="col-tot-pct ${prevObj.cls}">${prevObj.text}</td>
+      ${hasPrevMode ? `<td class="col-tot-pct ${prevObj.cls}">${prevObj.text}</td>` : ""}
       <td class="col-tot-pct ${yoyObj.cls}">${yoyObj.text}</td>
     `;
-    rowFlat.push(sTotT, sTotB, prevObj.text, yoyObj.text);
+    if (hasPrevMode) {
+      rowFlat.push(sTotT, sTotB, prevObj.text, yoyObj.text);
+    } else {
+      rowFlat.push(sTotT, sTotB, yoyObj.text);
+    }
 
     tr.innerHTML = html;
     tbodyR.appendChild(tr);
@@ -799,19 +814,22 @@ function renderAll() {
     countryTotal: totFlat,
     regionRows: exportRegionRows,
     regionTotal: totFlat,
+    hasPrevCol: hasPrevMode,
     prevHeader,
     valLabel
   };
 }
 
 function exportCSV() {
-  const { colDefs, countryRows, countryTotal, regionRows, regionTotal, prevHeader, valLabel } = exportSnapshot;
+  const { colDefs, countryRows, countryTotal, regionRows, regionTotal, hasPrevCol, prevHeader, valLabel } = exportSnapshot;
   const headers = ["Category", "Country / Region"];
   colDefs.forEach(c => {
     const lbl = c.subTitle ? `${c.title} (${c.subTitle})` : c.title;
     headers.push(`${lbl} Volume (t)`, `${lbl} ${valLabel} (THB '000)`);
   });
-  headers.push("Total Volume (t)", `Total ${valLabel} (THB '000)`, `Total ${prevHeader}`, "Total Vol YoY (%)");
+  headers.push("Total Volume (t)", `Total ${valLabel} (THB '000)`);
+  if (hasPrevCol) headers.push(`Total ${prevHeader}`);
+  headers.push("Total Vol YoY (%)");
 
   const lines = [headers.map(h => `"${h}"`).join(",")];
   countryRows.forEach(r => lines.push(`"By Country",` + r.map(v => `"${v}"`).join(",")));
@@ -828,7 +846,7 @@ function exportCSV() {
 }
 
 function exportExcel() {
-  const { colDefs, countryRows, countryTotal, regionRows, regionTotal, prevHeader, valLabel } = exportSnapshot;
+  const { colDefs, countryRows, countryTotal, regionRows, regionTotal, hasPrevCol, prevHeader, valLabel } = exportSnapshot;
   const wb = XLSX.utils.book_new();
 
   function buildSheet(titleStr, entityHeader, rows, totRow) {
@@ -846,15 +864,21 @@ function exportExcel() {
       cIdx += 2;
     });
 
-    r2.push("Total", "", "", "");
-    r3.push("Volume (t)", `${valLabel} (THB '000)`, prevHeader, "Vol YoY (%)");
-    merges.push({ s: { r: 1, c: cIdx }, e: { r: 1, c: cIdx + 3 } });
-    merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: cIdx + 3 } });
+    const totSpan = hasPrevCol ? 4 : 3;
+    if (hasPrevCol) {
+      r2.push("Total", "", "", "");
+      r3.push("Volume (t)", `${valLabel} (THB '000)`, prevHeader, "Vol YoY (%)");
+    } else {
+      r2.push("Total", "", "");
+      r3.push("Volume (t)", `${valLabel} (THB '000)`, "Vol YoY (%)");
+    }
+    merges.push({ s: { r: 1, c: cIdx }, e: { r: 1, c: cIdx + totSpan - 1 } });
+    merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: cIdx + totSpan - 1 } });
 
     const wsData = [r1, r2, r3, ...rows, totRow];
     const ws = XLSX.utils.aoa_to_sheet(wsData);
     ws["!merges"] = merges;
-    ws["!cols"] = [{ wch: 26 }, ...Array(cIdx + 3).fill({ wch: 14 })];
+    ws["!cols"] = [{ wch: 26 }, ...Array(cIdx + totSpan - 1).fill({ wch: 14 })];
     return ws;
   }
 
