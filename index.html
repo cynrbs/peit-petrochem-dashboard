@@ -1,847 +1,639 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PEIT FOCUS | Petrochemical Trade Intelligence Portal</title>
-<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --navy: #1F2A6B;
-    --navy-dark: #141C4D;
-    --coral: #D95338;
-    --green: #4BAE4F;
-    --amber: #E59A1C;
-    --blue: #1B85D1;
-    --teal: #008B8B;
-    --plum: #7A3E9D;
-    --slate: #5C768D;
-    --silver: #9AA5B1;
-    --bg: #F2F4F7;
-    --card: #FFFFFF;
-    --border: #E2E8F0;
-    --text: #1E293B;
-    --muted: #64748B;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Inter', 'Sarabun', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.45;
-  }
-  .topbar {
-    background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 100%);
-    color: #fff;
-    padding: 16px 28px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-  }
-  .brand { display: flex; align-items: center; gap: 14px; }
-  .brand-badge {
-    background: var(--green);
-    color: #fff;
-    font-weight: 700;
-    font-size: 13px;
-    padding: 6px 12px;
-    border-radius: 6px;
-    letter-spacing: 0.5px;
-  }
-  .brand h1 { font-size: 19px; font-weight: 700; letter-spacing: -0.2px; }
-  .brand p { font-size: 12px; color: #CBD5E1; }
-  .portal-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .nav-link {
-    text-decoration: none;
-    color: #fff;
-    background: rgba(255,255,255,0.12);
-    border: 1px solid rgba(255,255,255,0.25);
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    transition: 0.15s;
-  }
-  .nav-link:hover { background: rgba(255,255,255,0.25); }
-  .nav-link.active { background: var(--green); border-color: var(--green); }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PEIT FOCUS Statistics | Key Petrochemical Trade Summary</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --peit-navy: #1F497D;
+      --peit-blue: #418AB3;
+      --peit-green: #4BAE4F;
+      --peit-row-alt: #F2F4F8;
+      --peit-border: #CBD5E1;
+      --bg-page: #E9EDF2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Carlito', 'Calibri', 'Inter', 'Sarabun', sans-serif;
+      background: var(--bg-page);
+      color: #111827;
+      padding-bottom: 40px;
+    }
 
-  .container { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; }
-  .controls-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px 20px;
-    margin-bottom: 20px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-  }
-  .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .control-label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
-  .seg-control {
-    display: inline-flex;
-    background: #EEF2F6;
-    padding: 4px;
-    border-radius: 8px;
-    gap: 4px;
-  }
-  .seg-btn {
-    border: none;
-    background: transparent;
-    padding: 7px 14px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.18s ease;
-  }
-  .seg-btn.active {
-    background: var(--navy);
-    color: #fff;
-    box-shadow: 0 1px 3px rgba(31,42,107,0.3);
-  }
-  select.styled-select {
-    padding: 8px 12px;
-    border: 1px solid #CBD5E1;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text);
-    background: #fff;
-    cursor: pointer;
-    outline: none;
-  }
-  select.styled-select:focus { border-color: var(--navy); }
+    /* Top Web Navigation Bar (Hidden on Print) */
+    .web-topbar {
+      background: #141C4D;
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+    .web-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+    .web-badge { background: var(--peit-green); padding: 3px 9px; border-radius: 5px; font-size: 12px; }
+    .web-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .web-nav a {
+      color: #E2E8F0; text-decoration: none; font-size: 12.5px; font-weight: 600;
+      padding: 5px 12px; border-radius: 16px; background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .web-nav a.active { background: var(--peit-green); color: #fff; border-color: var(--peit-green); }
 
-  .nav-tabs {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 20px;
-    border-bottom: 2px solid var(--border);
-    overflow-x: auto;
-  }
-  .tab-btn {
-    padding: 10px 18px;
-    background: transparent;
-    border: none;
-    border-bottom: 3px solid transparent;
-    margin-bottom: -2px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--muted);
-    cursor: pointer;
-    white-space: nowrap;
-    transition: 0.15s;
-  }
-  .tab-btn:hover { color: var(--navy); }
-  .tab-btn.active { color: var(--navy); border-bottom-color: var(--navy); }
-  .tab-panel { display: none; }
-  .tab-panel.active { display: block; }
+    /* Control Toolbar (Hidden on Print) */
+    .toolbar-wrap {
+      max-width: 1120px;
+      margin: 18px auto 14px;
+      padding: 0 14px;
+    }
+    .toolbar {
+      background: #fff;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .ctrl-left, .ctrl-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .seg-group {
+      display: inline-flex;
+      background: #EEF2F6;
+      padding: 3px;
+      border-radius: 7px;
+      gap: 3px;
+    }
+    .seg-btn {
+      border: none; background: transparent; padding: 6px 13px; border-radius: 5px;
+      font-size: 13px; font-weight: 600; color: #475569; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--peit-navy); color: #fff; }
+    select.ctrl-sel {
+      padding: 6px 11px; border: 1px solid #CBD5E1; border-radius: 6px;
+      font-size: 13px; font-weight: 600; color: #1E293B; background: #fff;
+    }
+    .btn-dl {
+      border: none; padding: 7px 13px; border-radius: 6px; font-size: 12.5px;
+      font-weight: 600; cursor: pointer; color: #fff; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-pdf { background: #B91C1C; }
+    .btn-pdf:hover { background: #991B1B; }
+    .btn-xlsx { background: #15803D; }
+    .btn-xlsx:hover { background: #166534; }
+    .btn-csv { background: #1F497D; }
+    .btn-csv:hover { background: #16355C; }
 
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
-    gap: 16px;
-    margin-bottom: 20px;
-  }
-  .kpi-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px 20px;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-  }
-  .kpi-card::before { content: ""; position: absolute; top: 0; left: 0; bottom: 0; width: 5px; }
-  .kpi-import::before { background: var(--navy); }
-  .kpi-export::before { background: var(--coral); }
-  .kpi-net::before { background: var(--green); }
-  .kpi-price::before { background: var(--amber); }
-  .kpi-title { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
-  .kpi-val { font-size: 26px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
-  .kpi-sub { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .badge-up { background: #DCFCE7; color: #166534; padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 11px; }
-  .badge-down { background: #FEE2E2; color: #991B1B; padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 11px; }
+    /* A4 Publication Sheet Container */
+    .report-sheet {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      padding: 28px 34px 24px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+      border-radius: 4px;
+    }
 
-  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-bottom: 20px; }
-  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px 20px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
-    margin-bottom: 20px;
-    min-width: 0;
-  }
-  .grid-2 .card { margin-bottom: 0; }
-  .card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-  .card-title { font-size: 15px; font-weight: 700; color: var(--navy); }
-  .card-sub { font-size: 12px; color: var(--muted); }
+    /* Publication Header (Matching Page 18 of PEIT FOCUS) */
+    .pub-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1.5px solid #94A3B8;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #475569;
+    }
+    .pub-section-tag {
+      display: inline-block;
+      background: var(--peit-green);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 2px;
+      margin-bottom: 4px;
+    }
+    .pub-main-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1F497D;
+      margin-bottom: 2px;
+    }
+    .pub-sub-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 10px;
+    }
 
-  .table-wrap { overflow-x: auto; max-height: 520px; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  thead th {
-    position: sticky;
-    top: 0;
-    background: var(--navy);
-    color: #fff;
-    font-weight: 600;
-    padding: 10px 12px;
-    text-align: right;
-    white-space: nowrap;
-    z-index: 2;
-  }
-  thead th:first-child, thead th:nth-child(2) { text-align: left; }
-  tbody td { padding: 9px 12px; border-bottom: 1px solid #EDF2F7; text-align: right; white-space: nowrap; }
-  tbody td:first-child, tbody td:nth-child(2) { text-align: left; }
-  tbody tr:hover { background: #F8FAFC; }
-  .star-cell { font-weight: 600; color: var(--navy); text-align: center !important; }
-  .search-box { padding: 7px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 13px; width: 240px; }
-</style>
+    /* Table Styling (Exact Match to Page 18) */
+    .table-responsive { width: 100%; overflow-x: auto; }
+    table.focus-pub-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      line-height: 1.25;
+    }
+    table.focus-pub-table th, table.focus-pub-table td {
+      padding: 3.2px 6px;
+      border: 0.5px solid #CBD5E1;
+      white-space: nowrap;
+    }
+    .th-prod {
+      background: #D9E1F2;
+      color: #1F497D;
+      font-weight: 700;
+      text-align: left;
+      vertical-align: middle;
+    }
+    .th-imp-grp {
+      background: var(--peit-navy);
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: center;
+    }
+    .th-exp-grp {
+      background: var(--peit-blue);
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: center;
+    }
+    .th-net-grp {
+      background: #335C67;
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .th-imp-sub {
+      background: #2F5597;
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: right;
+    }
+    .th-imp-sub.pct { text-align: center; }
+    .th-exp-sub {
+      background: #5B9BD5;
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: right;
+    }
+    .th-exp-sub.pct { text-align: center; }
+
+    table.focus-pub-table tbody tr.band-alt td {
+      background-color: #EDF2F8;
+    }
+    table.focus-pub-table tbody tr:hover td {
+      background-color: #FEF9C3;
+    }
+
+    td.col-name { text-align: left; font-weight: 400; color: #111827; }
+    td.col-num { text-align: right; font-variant-numeric: tabular-nums; color: #111827; }
+    td.col-pct { text-align: center; font-variant-numeric: tabular-nums; font-weight: 600; }
+    td.col-net { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+    .trend-up { color: #15803D; }
+    .trend-down { color: #C00000; }
+    .trend-flat { color: #475569; font-weight: 400; }
+
+    .pub-footnotes {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #334155;
+      line-height: 1.4;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .pub-page-num {
+      font-weight: 700;
+      color: #1F497D;
+      font-size: 11.5px;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .web-topbar, .toolbar-wrap { display: none !important; }
+      .report-sheet {
+        box-shadow: none;
+        padding: 4mm 6mm;
+        max-width: 100%;
+        width: 100%;
+      }
+      table.focus-pub-table { font-size: 8.5pt; line-height: 1.12; }
+      table.focus-pub-table th, table.focus-pub-table td { padding: 1.6px 4px; }
+      @page { size: A4 portrait; margin: 6mm; }
+    }
+  </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div class="brand">
-    <div class="brand-badge">PEIT FOCUS</div>
-    <div>
-      <h1>Thailand Petrochemical Trade Intelligence Portal</h1>
-      <p id="periodBanner">Active View: Monthly — October 2026 • 7 Major Polymers & 56 Key Products</p>
-    </div>
+<div class="web-topbar">
+  <div class="web-brand">
+    <span class="web-badge">PEIT FOCUS</span>
+    <span>Thailand Petrochemical Trade Report (Standard Client View)</span>
   </div>
-  <div class="portal-nav">
-    <a href="index.html" class="nav-link active">Overview (7 Major Polymers)</a>
-    <a href="pp.html" class="nav-link">PP Deep-Dive Portal &rarr;</a>
+  <div class="web-nav">
+    <a href="index.html" class="active">1. 56 Products Summary</a>
+    <a href="hs-report.html">2. HS Code Report (11 Groups)</a>
+    <a href="mjp-overview.html">3. Major Polymers Charts</a>
+    <a href="dependency.html">4. Dependency & Risk Matrix</a>
+    <a href="mjp-tables.html">5. Major Polymers Tables</a>
   </div>
 </div>
 
-<div class="container">
-  <div class="controls-card">
-    <div class="control-group">
-      <span class="control-label">1. Timeframe:</span>
-      <div class="seg-control" id="timeframeControl">
-        <button class="seg-btn active" data-tf="monthly">Monthly</button>
-        <button class="seg-btn" data-tf="quarterly">Quarterly</button>
-        <button class="seg-btn" data-tf="ytd">Annually / YTD</button>
+<div class="no-print" style="max-width:1120px; margin:16px auto 0; padding:0 14px;"><div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; padding:14px 16px; box-shadow:0 1px 3px rgba(0,0,0,0.06);"><div style="font-size:13.5px; font-weight:700; color:#141C4D; margin-bottom:10px;">PEIT FOCUS Statistics — สารบัญรายงานและเครื่องมือวิเคราะห์ (เลือกเปิดดูได้ทุกหน้า)</div><div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;"><a href="index.html" style="text-decoration:none; background:#F0FDF4; border:2px solid #4BAE4F; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#1F497D;">1. 56 Products Summary<span style="background:#4BAE4F; color:#fff; font-size:10px; padding:1px 6px; border-radius:4px; margin-left:6px;">กำลังเปิดดู</span></div><div style="font-size:11.5px; color:#475569; margin-top:3px;">สรุปการค้าปิโตรเคมี 56 ผลิตภัณฑ์หลัก (Page 18)</div></a><a href="hs-report.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#1F497D;">2. HS Code Report (11 Groups)</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">รายละเอียดรายพิกัดศุลกากร 11 หมวด (Pages 19–23)</div></a><a href="mjp-overview.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#1F497D;">3. Major Polymers Charts</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">กราฟสัดส่วนประเทศ ทวีป และ 8 โพลิเมอร์หลัก</div></a><a href="dependency.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#1F497D;">4. Dependency & Risk Matrix</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">วิเคราะห์ความเสี่ยงและสัดส่วนการพึ่งพาตลาดรายภูมิภาค</div></a><a href="mjp-tables.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#1F497D;">5. Major Polymers Tables</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">ตารางนำเข้า-ส่งออกรายประเทศและภูมิภาค (เจาะราย HS ได้)</div></a></div></div></div>
+<div class="toolbar-wrap">
+  <div class="toolbar">
+    <div class="ctrl-left">
+      <div class="seg-group" id="modeGroup">
+        <button class="seg-btn active" data-mode="monthly">Monthly (รายเดือน)</button>
+        <button class="seg-btn" data-mode="quarterly">Quarterly (รายไตรมาส)</button>
+        <button class="seg-btn" data-mode="ytd">YTD (สะสม)</button>
+        <button class="seg-btn" data-mode="yearly">Annually (รายปี)</button>
       </div>
+      <select id="selYear" class="ctrl-sel"></select>
+      <select id="selSubPeriod" class="ctrl-sel"></select>
     </div>
 
-    <div class="control-group">
-      <span class="control-label">2. Period:</span>
-      <select class="styled-select" id="periodSelect"></select>
-    </div>
-
-    <div class="control-group">
-      <span class="control-label">3. Polymer Scope:</span>
-      <select class="styled-select" id="polymerSelect">
-        <option value="ALL">All 7 Major Polymers (Total MJP)</option>
-        <option value="LDPE & LLDPE">LDPE & LLDPE</option>
-        <option value="HDPE">HDPE</option>
-        <option value="PP">PP (Homo & Copo)</option>
-        <option value="PS & EPS">GPPS, HIPS & EPS</option>
-        <option value="ABS & SAN">ABS & SAN</option>
-        <option value="PVC">PVC</option>
-        <option value="PET">PET</option>
-      </select>
-    </div>
-
-    <div class="control-group">
-      <span class="control-label">4. Metric Unit:</span>
-      <div class="seg-control" id="unitControl">
-        <button class="seg-btn active" data-unit="tons">Volume (Tons)</button>
-        <button class="seg-btn" data-unit="thb">Value (THB '000)</button>
-      </div>
+    <div class="ctrl-right">
+      <button class="btn-dl btn-pdf" onclick="window.print()">Download PDF</button>
+      <button class="btn-dl btn-xlsx" onclick="exportExcel()">Download Excel (.xlsx)</button>
+      <button class="btn-dl btn-csv" onclick="exportCSV()">Download CSV</button>
     </div>
   </div>
+</div>
 
-  <div class="nav-tabs">
-    <button class="tab-btn active" data-tab="tab-overview">1. Executive Overview & Trends</button>
-    <button class="tab-btn" data-tab="tab-partners">2. Partner Countries & Trade Flows</button>
-    <button class="tab-btn" data-tab="tab-dependency">3. Regional Dependency Matrix (★)</button>
-    <button class="tab-btn" data-tab="tab-products">4. 56 Key Products Summary (FOCUS Table)</button>
+<div class="report-sheet" id="reportSheet">
+  <div class="pub-top-meta">
+    <div><span class="pub-section-tag">II. Petrochemical</span></div>
+    <div id="pubIssueDate">PEIT FOCUS Statistics</div>
   </div>
 
-  <div id="tab-overview" class="tab-panel active">
-    <div class="kpi-grid">
-      <div class="kpi-card kpi-import">
-        <div class="kpi-title" id="kpiImpLabel">Total Import (CIF)</div>
-        <div class="kpi-val" id="kpiImpVal">-</div>
-        <div class="kpi-sub" id="kpiImpSub">-</div>
-      </div>
-      <div class="kpi-card kpi-export">
-        <div class="kpi-title" id="kpiExpLabel">Total Export (FOB)</div>
-        <div class="kpi-val" id="kpiExpVal">-</div>
-        <div class="kpi-sub" id="kpiExpSub">-</div>
-      </div>
-      <div class="kpi-card kpi-net">
-        <div class="kpi-title" id="kpiNetLabel">Net Trade Balance (Export - Import)</div>
-        <div class="kpi-val" id="kpiNetVal">-</div>
-        <div class="kpi-sub" id="kpiNetSub">-</div>
-      </div>
-      <div class="kpi-card kpi-price">
-        <div class="kpi-title">Implicit Unit Value (Export vs Import)</div>
-        <div class="kpi-val" id="kpiPriceVal">-</div>
-        <div class="kpi-sub" id="kpiPriceSub">-</div>
-      </div>
-    </div>
+  <div class="pub-main-title">7. Thailand Petrochemical Trade</div>
+  <div class="pub-sub-title" id="pubTableTitle">Key Petrochemical Trade Summary</div>
 
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title" id="trendChartTitle">Import vs Export Trajectory (CY 2026)</div>
-            <div class="card-sub">Monthly / Quarterly / Cumulative YTD progression with Net Balance</div>
-          </div>
-        </div>
-        <div id="chartTrend" style="height:350px;"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">7 Major Polymers Breakdown (Import vs Export)</div>
-            <div class="card-sub">Comparison across LDPE/LLDPE, HDPE, PP, PS/EPS, ABS/SAN, PVC, PET</div>
-          </div>
-        </div>
-        <div id="chartPolymerMix" style="height:350px;"></div>
-      </div>
-    </div>
+  <div class="table-responsive">
+    <table class="focus-pub-table" id="summaryTable">
+      <thead>
+        <tr>
+          <th rowspan="2" class="th-prod" style="width:27%;">Products</th>
+          <th colspan="4" class="th-imp-grp">Import (CIF)</th>
+          <th colspan="4" class="th-exp-grp">Export (FOB)</th>
+          <th rowspan="2" class="th-net-grp">Net Trade<br>(Export - Import)<br>Volume (t)</th>
+        </tr>
+        <tr>
+          <th class="th-imp-sub">Volume (t)</th>
+          <th class="th-imp-sub">Value (THB '000)</th>
+          <th class="th-imp-sub pct" id="hdrImpPrev">Vol MoM (%)</th>
+          <th class="th-imp-sub pct">Vol YoY (%)</th>
+          <th class="th-exp-sub">Volume (t)</th>
+          <th class="th-exp-sub">Value (THB '000)</th>
+          <th class="th-exp-sub pct" id="hdrExpPrev">Vol MoM (%)</th>
+          <th class="th-exp-sub pct">Vol YoY (%)</th>
+        </tr>
+      </thead>
+      <tbody id="summaryBody"></tbody>
+    </table>
   </div>
 
-  <div id="tab-partners" class="tab-panel">
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">Top 10 Import Sources (CIF)</div>
-            <div class="card-sub">Major supplying countries & share (%)</div>
-          </div>
-        </div>
-        <div id="chartTopImp" style="height:360px;"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">Top 10 Export Destinations (FOB)</div>
-            <div class="card-sub">Major destination markets & share (%)</div>
-          </div>
-        </div>
-        <div id="chartTopExp" style="height:360px;"></div>
-      </div>
+  <div class="pub-footnotes">
+    <div>
+      <div><strong>Source:</strong> Ministry of Commerce</div>
+      <div><strong>Notes:</strong> 1. Figures are preliminary, final figures are compiled and confirmed by Ministry of Commerce at year-end.</div>
+      <div style="padding-left:36px;">2. "-" indicates no import or export.</div>
+      <div style="padding-left:36px;">3. "0" indicates quantities of less than 0.5 ton and/or values of less than THB 500.</div>
     </div>
-
-    <div class="card" style="margin-top:20px;">
-      <div class="card-header">
-        <div>
-          <div class="card-title">3-Stage Polymer Trade Flow (Export Destinations by Polymer)</div>
-          <div class="card-sub">Total Export &rarr; 7 Major Polymers &rarr; Top Partner Markets</div>
-        </div>
-      </div>
-      <div id="chartSankey" style="height:400px;"></div>
-    </div>
-  </div>
-
-  <div id="tab-dependency" class="tab-panel">
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">Regional Share Comparison (Import vs Export %)</div>
-            <div class="card-sub">Aligned with Sheet 06_Dependency</div>
-          </div>
-        </div>
-        <div id="chartRegionBar" style="height:380px;"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">Dependency Star Rating Table (★★★ &ge;30% | ★★ 10–29% | ★ &lt;10%)</div>
-            <div class="card-sub">Automated regional concentration index</div>
-          </div>
-        </div>
-        <div class="table-wrap" style="max-height:380px;">
-          <table id="depTable">
-            <thead>
-              <tr>
-                <th>Macro Region</th>
-                <th>Sub-Region</th>
-                <th>Import</th>
-                <th>Im (%)</th>
-                <th style="text-align:center;">Im ★</th>
-                <th>Export</th>
-                <th>Ex (%)</th>
-                <th style="text-align:center;">Ex ★</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="tab-products" class="tab-panel">
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">Key Petrochemical Trade Summary (Sheet 02 FOCUS_table)</div>
-          <div class="card-sub">Upstream Olefins, Aromatics, Intermediates & Downstream Polymers</div>
-        </div>
-        <input type="text" class="search-box" id="productSearch" placeholder="Search product (e.g., PP, Ethylene, PX)..." />
-      </div>
-      <div class="table-wrap">
-        <table id="focusTable">
-          <thead>
-            <tr>
-              <th>Category</th>
-              <th>Product Name</th>
-              <th>Import Vol (t)</th>
-              <th>Import Val (THB '000)</th>
-              <th>Export Vol (t)</th>
-              <th>Export Val (THB '000)</th>
-              <th>Net Trade Vol (t)</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </div>
+    <div class="pub-page-num">PEIT FOCUS Statistics &nbsp;|&nbsp; Page 18</div>
   </div>
 </div>
 
 <script>
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
-const POLYMERS = ["LDPE & LLDPE", "HDPE", "PP", "PS & EPS", "ABS & SAN", "PVC", "PET"];
-const POLYMER_COLORS = {
-  "LDPE & LLDPE": "#1B85D1", "HDPE": "#E59A1C", "PP": "#4BAE4F",
-  "PS & EPS": "#7A3E9D", "ABS & SAN": "#B57814", "PVC": "#D95338", "PET": "#008B8B"
-};
+const PAYLOAD = {"products": [{"code": "METHANOL", "name": "Methanol"}, {"code": "Polyacetal (POM)", "name": "Polyacetal (POM)"}, {"code": "ETHYLENE", "name": "Ethylene"}, {"code": "EVA", "name": "Ethylene Vinyl Acetate (EVA)"}, {"code": "LDPE", "name": "Low-Density Polyethylene (LDPE)"}, {"code": "LLDPE", "name": "Linear Low-Density Polyethylene (LLDPE)"}, {"code": "HDPE", "name": "High-Density Polyethylene (HDPE)"}, {"code": "Others PE", "name": "Other Polyethylene (PE)"}, {"code": "VCM", "name": "Vinyl Chloride Monomer (VCM)"}, {"code": "PVC", "name": "Polyvinyl Chloride (PVC)"}, {"code": "RigidPVC", "name": "Polyvinyl Chloride (PVC, Unplasticized)"}, {"code": "FlexiblePVC", "name": "Polyvinyl Chloride (PVC, Plasticized)"}, {"code": "EO", "name": "Ethylene Oxide (EO)"}, {"code": "MEG", "name": "Ethylene Glycol (EG)"}, {"code": "Propylene", "name": "Propylene"}, {"code": "PP", "name": "Polypropylene (PP, Homopolymer)"}, {"code": "PP-COPO", "name": "Polypropylene (PP, Copolymer)"}, {"code": "Other-PP", "name": "Other Polypropylene (PP)"}, {"code": "PO", "name": "Propylene Oxide (PO)"}, {"code": "ACRYLIC ACID", "name": "Acrylic Acid"}, {"code": "SAP", "name": "Sodium Polyacrylate (SAP)"}, {"code": "MAA", "name": "Methyl Methacrylate (MMA)"}, {"code": "PMMA", "name": "Polymethyl Methacrylate (PMMA)"}, {"code": "AN", "name": "Acrylonitrile (AN)"}, {"code": "BUTENE", "name": "Butene (Including Isomers)"}, {"code": "Butadiene", "name": "Butadiene"}, {"code": "BR", "name": "Butadiene Rubber (BR)"}, {"code": "SBR & S-SBR", "name": "SBR (Including S-SBR)"}, {"code": "SBR Latex", "name": "SBR Latex"}, {"code": "NBR Latex", "name": "NBR Latex"}, {"code": "Benzene", "name": "Benzene (BZ)"}, {"code": "Cumene", "name": "Cumene"}, {"code": "Phenol", "name": "Phenol"}, {"code": "Bisphenol A", "name": "Bisphenol A (BPA)"}, {"code": "Polycarbonate", "name": "Polycarbonate (PC)"}, {"code": "Styrene", "name": "Styrene (SM)"}, {"code": "PS", "name": "Polystyrene (GPPS, HIPS)"}, {"code": "EPS", "name": "Expandable Polystyrene (EPS)"}, {"code": "ABS Copolymer", "name": "Acrylonitrile-Butadiene-Styrene (ABS)"}, {"code": "SAN Copolymer", "name": "Styrene-Acrylonitrile (SAN)"}, {"code": "Cyclohexane", "name": "Cyclohexane"}, {"code": "Caprolactam", "name": "Caprolactam"}, {"code": "Polyamide", "name": "Polyamide (PA)"}, {"code": "Epoxide resin", "name": "Epoxy Resins"}, {"code": "Phenolic resin", "name": "Phenolic Resins"}, {"code": "Toluene", "name": "Toluene"}, {"code": "O-xylene", "name": "o-Xylene"}, {"code": "Phthalic anhydride", "name": "Phthalic Anhydride (PA)"}, {"code": "PX", "name": "p-Xylene (PX)"}, {"code": "PTA", "name": "Terephthalic Acid (PTA)"}, {"code": "PET Bottle", "name": "Polyethylene Terephthalate (PET, Bottle Grade)"}, {"code": "PET Other", "name": "Polyethylene Terephthalate (PET, Other Grades)"}, {"code": "MX", "name": "Mixed Xylene (MX)"}, {"code": "PU", "name": "Polyurethanes (PU)"}, {"code": "PLA", "name": "Polylactic Acid (PLA)"}, {"code": "PBS", "name": "Polybutylene Succinate (PBS)"}], "ym_list": [{"y": 2024, "m": 1, "ym": "2024-01"}, {"y": 2024, "m": 2, "ym": "2024-02"}, {"y": 2024, "m": 3, "ym": "2024-03"}, {"y": 2024, "m": 4, "ym": "2024-04"}, {"y": 2024, "m": 5, "ym": "2024-05"}, {"y": 2024, "m": 6, "ym": "2024-06"}, {"y": 2024, "m": 7, "ym": "2024-07"}, {"y": 2024, "m": 8, "ym": "2024-08"}, {"y": 2024, "m": 9, "ym": "2024-09"}, {"y": 2024, "m": 10, "ym": "2024-10"}, {"y": 2024, "m": 11, "ym": "2024-11"}, {"y": 2024, "m": 12, "ym": "2024-12"}, {"y": 2025, "m": 1, "ym": "2025-01"}, {"y": 2025, "m": 2, "ym": "2025-02"}, {"y": 2025, "m": 3, "ym": "2025-03"}, {"y": 2025, "m": 4, "ym": "2025-04"}, {"y": 2025, "m": 5, "ym": "2025-05"}, {"y": 2025, "m": 6, "ym": "2025-06"}, {"y": 2025, "m": 7, "ym": "2025-07"}, {"y": 2025, "m": 8, "ym": "2025-08"}, {"y": 2025, "m": 9, "ym": "2025-09"}, {"y": 2025, "m": 10, "ym": "2025-10"}, {"y": 2025, "m": 11, "ym": "2025-11"}, {"y": 2025, "m": 12, "ym": "2025-12"}, {"y": 2026, "m": 1, "ym": "2026-01"}, {"y": 2026, "m": 2, "ym": "2026-02"}, {"y": 2026, "m": 3, "ym": "2026-03"}, {"y": 2026, "m": 4, "ym": "2026-04"}, {"y": 2026, "m": 5, "ym": "2026-05"}, {"y": 2026, "m": 6, "ym": "2026-06"}, {"y": 2026, "m": 7, "ym": "2026-07"}, {"y": 2026, "m": 8, "ym": "2026-08"}, {"y": 2026, "m": 9, "ym": "2026-09"}, {"y": 2026, "m": 10, "ym": "2026-10"}], "years": [2024, 2025, 2026], "latest_year": 2026, "latest_month": 10, "data": {"2024-01": {"ABS Copolymer": [10175.458, 670677.503, 4822.323, 266298.679], "ACRYLIC ACID": [2089.279, 75102.12, 0.001, 0.187], "AN": [0.0, 0.0, 4056.423, 176728.056], "BR": [12230.859, 714096.249, 3533.111, 231158.236], "Benzene": [0.081, 24.112, 32413.592, 1063381.088], "Bisphenol A": [8054.0, 352458.241, 8520.0, 365789.288], "Butadiene": [1900.457, 65481.212, 2022.933, 58980.862], "Caprolactam": [50.8, 3590.055, 3330.0, 187876.936], "Cyclohexane": [2988.905, 95207.825, 1289.713, 43847.35], "EO": [52.748, 11427.355, 32.115, 3824.601], "EPS": [5076.038, 267521.315, 206.0, 9794.297], "ETHYLENE": [7485.498, 217159.027, 3362.809, 86199.657], "EVA": [4702.069, 229824.249, 5983.225, 303520.925], "Epoxide resin": [2618.503, 550049.046, 5575.589, 541066.907], "FlexiblePVC": [2446.102, 126668.259, 1401.133, 82867.157], "HDPE": [15152.137, 636839.353, 78075.86, 2874322.694], "LDPE": [15055.166, 621045.947, 36562.284, 1258975.237], "LLDPE": [12386.812, 518084.393, 71458.009, 3552055.661], "MAA": [91.01, 5220.179, 2001.069, 95678.488], "MEG": [17386.271, 327525.087, 987.019, 22613.29], "METHANOL": [52637.956, 620395.781, 26.939, 5187.55], "MX": [73.045, 4895.024, 10752.51, 385665.331], "NBR Latex": [17446.637, 497189.818, 6544.149, 154753.413], "Other-PP": [1464.992, 122855.249, 1448.949, 118789.945], "Others PE": [4009.097, 259115.373, 6986.989, 142372.644], "PBS": [0.025, 7.549, 368.505, 67173.721], "PET Bottle": [2763.215, 103265.598, 32167.468, 1090244.687], "PET Other": [5510.373, 223655.943, 14579.849, 471562.926], "PLA": [20.77, 2488.136, 3908.511, 320712.413], "PMMA": [687.14, 70713.279, 2126.484, 55828.073], "PO": [32.469, 2445.812, 8459.027, 379371.4], "PP": [26293.781, 1010450.55, 40283.767, 1467660.483], "PP-COPO": [11027.877, 522494.439, 24509.978, 1008901.794], "PS": [5704.033, 365781.488, 12506.216, 505467.861], "PTA": [0.002, 1.8, 96863.692, 2577220.554], "PU": [3114.734, 374915.442, 902.467, 119404.844], "PVC": [11692.096, 352780.835, 18528.205, 509040.798], "Phenol": [12668.002, 452618.01, 24359.973, 710412.843], "Phenolic resin": [2701.193, 235168.24, 213.909, 29436.044], "Phthalic anhydride": [1192.283, 40748.166, 572.0, 20170.334], "Polyacetal (POM)": [1707.434, 153904.861, 6965.908, 388073.474], "Polyamide": [12436.301, 1442554.059, 9379.829, 861025.873], "Polycarbonate": [2704.516, 323956.016, 31539.753, 2282897.059], "Propylene": [13328.403, 517204.365, 2349.415, 83676.412], "RigidPVC": [977.687, 36260.887, 4252.297, 307945.435], "SAN Copolymer": [2087.061, 139629.501, 3355.6, 159856.465], "SAP": [1382.208, 103997.115, 38.833, 312.513], "SBR & S-SBR": [14038.277, 902345.465, 10846.562, 788979.566], "Styrene": [6683.004, 258659.224, 1481.426, 57983.671], "Toluene": [0.711, 104.197, 12555.35, 470326.29], "VCM": [0.0, 0.0, 0.367, 207.405], "BUTENE": [7432.746, 352655.612, 0.0, 0.0], "Cumene": [0.001, 7.943, 0.0, 0.0], "O-xylene": [0.001, 3.002, 0.0, 0.0], "PX": [9564.942, 356878.649, 0.0, 0.0], "SBR Latex": [722.388, 38607.449, 0.0, 0.0]}, "2024-02": {"ABS Copolymer": [11274.586, 747921.331, 3992.856, 232765.887], "ACRYLIC ACID": [1917.992, 73119.331, 0.002, 0.053], "AN": [0.002, 2.143, 2014.473, 86239.446], "BR": [10153.904, 618599.86, 3339.0, 223464.852], "Benzene": [0.013, 10.066, 16527.947, 583650.005], "Bisphenol A": [5904.0, 255437.987, 6209.005, 269608.754], "Butadiene": [4008.486, 154456.709, 0.0, 0.0], "Caprolactam": [0.0, 0.0, 2832.0, 169627.735], "Cyclohexane": [12.889, 1272.669, 589.345, 22257.775], "EO": [82.19, 6483.741, 0.179, 414.69], "EPS": [4002.78, 221818.291, 102.5, 5212.225], "ETHYLENE": [7111.284, 235923.541, 3374.935, 122955.028], "EVA": [3704.254, 190328.816, 8502.167, 421754.817], "Epoxide resin": [2527.189, 500682.519, 5789.434, 604911.945], "FlexiblePVC": [1943.901, 92315.33, 1225.361, 81581.018], "HDPE": [22105.916, 907714.753, 75254.443, 2867359.09], "LDPE": [13402.277, 620734.214, 28569.09, 1046711.165], "LLDPE": [12298.261, 507165.35, 84029.235, 4225228.292], "MAA": [20.0, 1228.441, 3571.629, 173851.722], "MEG": [19752.922, 389955.438, 1365.02, 33621.66], "METHANOL": [59890.19, 703953.986, 16.66, 1573.329], "MX": [75.558, 5225.196, 6444.723, 231357.29], "NBR Latex": [11386.406, 323776.188, 6579.0, 168221.681], "Other-PP": [1553.833, 150750.754, 1906.852, 155593.76], "Others PE": [3447.91, 238790.511, 11466.76, 199311.512], "PBS": [1.0, 268.979, 296.555, 50255.274], "PET Bottle": [3031.469, 107600.294, 31332.681, 1091474.246], "PET Other": [5312.312, 248255.664, 13918.404, 508973.543], "PLA": [50.84, 3827.561, 4549.9, 377015.497], "PMMA": [752.958, 74564.835, 3722.382, 63265.709], "PO": [18.105, 1150.1, 10906.293, 506990.959], "PP": [26795.081, 1089242.269, 35975.437, 1360121.669], "PP-COPO": [7784.946, 418117.648, 23537.28, 1013548.169], "PS": [6369.004, 391910.175, 14676.697, 566832.257], "PTA": [0.243, 19.12, 80360.831, 2229866.753], "PU": [2892.377, 370751.964, 1186.253, 156572.1], "PVC": [12335.754, 374750.393, 20328.865, 602103.092], "Phenol": [2106.061, 73590.162, 10270.793, 297563.686], "Phenolic resin": [2919.689, 275446.174, 218.614, 29959.944], "Phthalic anhydride": [761.574, 26735.338, 1160.0, 42028.63], "Polyacetal (POM)": [1846.862, 170270.277, 5772.399, 357516.768], "Polyamide": [10844.414, 1252837.842, 11427.908, 1001169.889], "Polycarbonate": [2974.785, 340143.603, 35478.803, 2613134.034], "Propylene": [6279.529, 219989.014, 4690.126, 158020.008], "RigidPVC": [2167.33, 78997.57, 3416.047, 244144.73], "SAN Copolymer": [1731.297, 115753.653, 2988.4, 157747.307], "SAP": [835.323, 68660.226, 202.968, 6089.425], "SBR & S-SBR": [17729.356, 1107096.199, 9946.775, 761355.414], "SBR Latex": [1040.901, 66312.16, 0.104, 13.865], "Styrene": [2577.508, 106564.988, 2010.421, 77139.176], "Toluene": [0.31, 160.416, 11192.476, 415565.68], "VCM": [0.0, 0.0, 0.313, 191.146], "BUTENE": [957.576, 47891.355, 0.0, 0.0], "Cumene": [0.002, 2.432, 0.0, 0.0], "O-xylene": [0.008, 34.966, 0.0, 0.0], "PX": [10212.317, 390224.497, 0.0, 0.0]}, "2024-03": {"ABS Copolymer": [11287.8, 759331.945, 5757.027, 277563.476], "ACRYLIC ACID": [2307.065, 92088.048, 0.074, 5.934], "AN": [0.0, 1.387, 2009.395, 85134.93], "BR": [11082.039, 705958.264, 2844.595, 203030.624], "Benzene": [0.0, 3.557, 26617.941, 978837.828], "Bisphenol A": [7692.3, 346816.633, 8916.01, 399409.494], "Butadiene": [2872.771, 138121.479, 4024.067, 203402.019], "Caprolactam": [25.0, 1898.783, 2745.601, 173167.401], "Cyclohexane": [0.571, 234.777, 515.071, 20743.884], "EO": [6.018, 10656.185, 16.145, 2925.856], "EPS": [3836.792, 227524.779, 102.302, 4848.865], "ETHYLENE": [3500.0, 119010.963, 8757.529, 342950.283], "EVA": [4976.404, 265268.081, 8213.709, 425081.149], "Epoxide resin": [2694.509, 544948.022, 5286.871, 562005.971], "FlexiblePVC": [2077.986, 117611.289, 1418.976, 94634.949], "HDPE": [24842.95, 1017243.082, 78021.553, 3072955.583], "LDPE": [14883.496, 716976.933, 41334.616, 1477571.688], "LLDPE": [12574.508, 554374.953, 80473.604, 4259242.596], "MAA": [88.904, 6174.572, 5528.488, 290993.275], "MEG": [50074.798, 998144.783, 1753.425, 42862.653], "METHANOL": [67089.344, 822287.951, 62.867, 1160.388], "MX": [0.028, 59.55, 7630.802, 287024.919], "NBR Latex": [16305.893, 474634.708, 6417.21, 176426.24], "Other-PP": [1828.846, 177211.193, 1294.682, 116226.891], "Others PE": [3352.319, 231237.585, 14526.392, 241926.433], "PBS": [1.375, 284.929, 301.6, 53893.192], "PET Bottle": [3574.994, 138782.756, 31689.064, 1147881.393], "PET Other": [4489.036, 188337.987, 14300.714, 507706.695], "PLA": [22.779, 3738.796, 5960.881, 497164.727], "PMMA": [843.381, 77698.234, 1303.678, 48986.201], "PO": [34.508, 2434.302, 10801.049, 503392.193], "PP": [41453.736, 1635945.747, 37517.163, 1339594.073], "PP-COPO": [10932.76, 565824.486, 21012.754, 906600.627], "PS": [6264.565, 432508.529, 12958.298, 545597.411], "PTA": [0.015, 13.899, 100396.85, 2841639.01], "PU": [3362.096, 433183.235, 836.166, 107836.594], "PVC": [11084.803, 337078.689, 24366.763, 726026.39], "PX": [40121.053, 1540828.364, 11600.494, 456163.905], "Phenol": [2106.403, 74351.809, 29180.729, 924740.603], "Phenolic resin": [2679.931, 247156.793, 257.746, 37885.829], "Phthalic anhydride": [1038.262, 36945.761, 1462.0, 52626.916], "Polyacetal (POM)": [1638.58, 154520.14, 7647.973, 373481.953], "Polyamide": [12819.522, 1544180.671, 11567.571, 1008639.891], "Polycarbonate": [3110.574, 332184.37, 35568.898, 2667198.668], "Propylene": [7722.647, 259587.899, 4700.534, 150434.812], "RigidPVC": [1410.903, 52650.996, 6199.15, 470613.364], "SAN Copolymer": [2233.935, 153162.634, 2359.407, 122751.422], "SAP": [1466.624, 99613.459, 138.731, 3270.975], "SBR & S-SBR": [15748.268, 1038905.482, 9813.511, 798522.896], "SBR Latex": [1047.942, 62838.793, 0.007, 0.421], "Styrene": [4403.103, 189475.021, 31.183, 1912.725], "Toluene": [0.093, 50.036, 13016.452, 506846.725], "VCM": [0.0, 0.0, 0.118, 238.859], "BUTENE": [4217.038, 221492.04, 0.0, 0.0], "Cumene": [0.001, 1.157, 0.0, 0.0], "O-xylene": [0.0, 0.0, 0.0, 0.0]}, "2024-04": {"ABS Copolymer": [9784.398, 654851.299, 8481.897, 325459.516], "ACRYLIC ACID": [1782.807, 70529.422, 0.19, 18.847], "AN": [5530.553, 264158.394, 0.0, 0.0], "BR": [8662.542, 589039.551, 3603.629, 272339.623], "Benzene": [0.0, 1.363, 26794.829, 1062996.767], "Bisphenol A": [6657.5, 303365.532, 6941.0, 312377.445], "Butadiene": [0.0, 0.0, 2063.783, 106622.342], "Caprolactam": [0.024, 10.849, 2856.0, 177659.557], "Cyclohexane": [2966.824, 114497.415, 4028.796, 159063.287], "EO": [48.572, 4248.472, 0.286, 654.519], "EPS": [3417.671, 204294.878, 272.067, 13687.326], "ETHYLENE": [0.0, 0.0, 3484.432, 133577.927], "EVA": [4955.378, 268586.907, 7207.967, 396759.115], "Epoxide resin": [2459.51, 525743.439, 5240.315, 532690.743], "FlexiblePVC": [2511.806, 133003.011, 1398.974, 101277.215], "HDPE": [10430.047, 459586.741, 84984.389, 3386851.058], "LDPE": [13825.202, 687104.059, 37146.425, 1436691.403], "LLDPE": [12250.881, 560577.213, 86460.107, 4331000.259], "MAA": [64.76, 4107.221, 2289.419, 130440.418], "MEG": [31329.999, 642610.097, 909.404, 22453.353], "METHANOL": [34933.512, 419971.729, 87.537, 3555.389], "MX": [18.333, 1225.046, 11885.652, 467209.123], "NBR Latex": [14366.099, 454027.747, 6146.1, 183020.163], "O-xylene": [0.009, 48.083, 4486.415, 163931.321], "Other-PP": [1559.423, 150217.405, 1563.972, 154224.939], "Others PE": [2825.11, 199108.673, 13340.683, 209602.372], "PBS": [0.0, 0.0, 299.8, 55076.527], "PET Bottle": [6220.369, 225335.674, 34587.129, 1268784.576], "PET Other": [5735.116, 270302.065, 11619.897, 409711.08], "PLA": [101.293, 8472.919, 5174.304, 436349.637], "PMMA": [960.882, 89098.161, 912.423, 46155.684], "PO": [18.148, 1247.297, 8470.322, 354994.027], "PP": [28539.339, 1167604.165, 40905.41, 1557107.01], "PP-COPO": [8444.413, 474697.138, 28749.059, 1258607.867], "PS": [5875.322, 408328.49, 12642.009, 541989.083], "PTA": [0.022, 27.515, 84837.771, 2406074.308], "PU": [2895.459, 375993.008, 738.509, 110362.91], "PVC": [9037.925, 289975.488, 29561.033, 882194.074], "PX": [30383.018, 1176916.305, 10403.567, 447283.053], "Phenol": [4329.849, 160714.339, 7430.002, 244860.926], "Phenolic resin": [2836.6, 283886.865, 147.287, 24490.495], "Phthalic anhydride": [633.243, 23322.237, 1246.0, 46854.72], "Polyacetal (POM)": [1809.443, 165308.636, 5699.033, 345288.836], "Polyamide": [11575.596, 1369055.589, 10877.93, 1005353.719], "Polycarbonate": [3356.361, 370534.401, 30522.25, 2286934.254], "Propylene": [9.82, 533.864, 4701.034, 147803.19], "RigidPVC": [1948.98, 74667.913, 2531.748, 201404.928], "SAN Copolymer": [1473.507, 93345.0, 3080.18, 163779.231], "SAP": [900.557, 57743.368, 51.925, 431.845], "SBR & S-SBR": [14172.151, 939691.598, 10371.671, 852288.617], "SBR Latex": [1260.34, 79467.535, 0.0, 0.0], "Styrene": [6540.29, 288843.359, 29.98, 1897.589], "Toluene": [0.844, 264.841, 6423.271, 245668.11], "VCM": [0.0, 0.0, 2999.369, 64649.797], "BUTENE": [2459.53, 126299.311, 0.0, 0.0], "Cumene": [0.001, 234.222, 0.0, 0.0]}, "2024-05": {"ABS Copolymer": [12590.905, 888254.781, 7489.222, 369189.112], "ACRYLIC ACID": [1908.064, 74148.434, 0.02, 0.601], "AN": [3783.364, 186569.419, 0.0, 0.0], "BR": [10665.844, 763879.16, 3096.27, 232076.127], "BUTENE": [1613.125, 79529.571, 800.355, 32492.914], "Benzene": [0.054, 18.021, 60865.791, 2376711.482], "Bisphenol A": [7807.5, 364239.901, 36.0, 2139.927], "Butadiene": [0.0, 0.0, 4052.553, 203934.337], "Caprolactam": [25.001, 1975.707, 3074.4, 190017.266], "Cyclohexane": [17.262, 1739.141, 2587.479, 108150.575], "EO": [71.38, 24188.226, 0.232, 539.368], "EPS": [3947.016, 245311.019, 547.156, 28708.445], "ETHYLENE": [0.919, 384.659, 0.0, 0.0], "EVA": [5550.424, 302063.079, 6224.857, 330197.495], "Epoxide resin": [2606.476, 565193.819, 5520.006, 585272.912], "FlexiblePVC": [2116.06, 125304.803, 1317.813, 93978.31], "HDPE": [14411.738, 636147.214, 88223.265, 3556743.795], "LDPE": [15719.876, 753819.549, 29048.974, 1187348.046], "LLDPE": [14253.181, 654976.819, 77698.638, 3993706.54], "MAA": [63.28, 4394.122, 5516.431, 337402.827], "MEG": [34453.359, 711827.389, 1535.982, 36775.105], "METHANOL": [102475.371, 1262249.724, 109.346, 3519.461], "MX": [37.279, 2761.633, 12626.949, 498514.498], "NBR Latex": [14522.495, 492687.815, 6527.14, 205054.694], "O-xylene": [0.001, 5.889, 3152.881, 118043.696], "Other-PP": [1169.332, 149570.159, 1756.241, 171509.639], "Others PE": [3989.374, 253615.636, 13142.58, 249791.945], "PBS": [1.0, 257.233, 344.935, 66492.084], "PET Bottle": [4618.933, 175923.755, 37366.29, 1365161.337], "PET Other": [4929.035, 240751.37, 12614.741, 449247.809], "PLA": [54.963, 4179.558, 4148.276, 359560.796], "PMMA": [990.663, 88442.88, 1247.885, 59578.091], "PO": [2.103, 1484.772, 22249.51, 944088.133], "PP": [28241.567, 1201853.221, 53486.89, 2055951.393], "PP-COPO": [9838.751, 550167.342, 26841.949, 1241171.815], "PS": [6111.608, 449981.63, 18560.374, 646675.935], "PTA": [0.403, 31.334, 98518.082, 2875603.905], "PU": [3584.684, 449587.638, 978.545, 128543.817], "PVC": [5942.182, 196411.505, 38339.135, 1125221.903], "PX": [0.003, 1.026, 10403.305, 457192.796], "Phenol": [10543.212, 399726.235, 26649.21, 860475.932], "Phenolic resin": [2671.321, 277006.912, 293.245, 45099.985], "Phthalic anhydride": [352.621, 14104.048, 1381.0, 56669.249], "Polyacetal (POM)": [1768.624, 189852.348, 7998.933, 492933.043], "Polyamide": [10407.243, 1286450.395, 12155.932, 1163960.224], "Polycarbonate": [3860.507, 455717.809, 39516.176, 2936212.52], "Propylene": [2311.822, 236158.471, 2357.194, 69251.328], "RigidPVC": [1856.703, 69259.06, 4674.095, 274750.422], "SAN Copolymer": [2118.708, 142893.548, 2834.38, 155160.391], "SAP": [938.697, 75731.116, 55.926, 297.831], "SBR & S-SBR": [16229.196, 1162464.328, 9984.798, 830107.404], "SBR Latex": [841.771, 57067.788, 11.551, 917.971], "Styrene": [6832.4, 308485.044, 64.65, 3857.711], "Toluene": [0.643, 121.132, 21703.252, 852807.098], "VCM": [0.0, 0.0, 11998.515, 265533.326], "Cumene": [0.0, 0.0, 0.0, 0.0]}, "2024-06": {"ABS Copolymer": [9700.579, 707027.574, 8336.084, 339902.169], "ACRYLIC ACID": [2372.884, 90608.179, 0.001, 0.043], "AN": [2379.286, 106596.507, 0.001, 0.072], "BR": [11075.522, 760798.058, 2237.288, 167378.786], "BUTENE": [2471.69, 128497.452, 0.0, 0.0], "Benzene": [3038.739, 120639.67, 34495.118, 1357997.965], "Bisphenol A": [8909.0, 423896.236, 4939.158, 226030.0], "Butadiene": [0.0, 0.0, 4035.712, 192822.992], "Caprolactam": [25.0, 1650.931, 3368.0, 207113.184], "Cyclohexane": [16.257, 1518.868, 554.359, 23782.168], "EO": [63.969, 21233.747, 16.853, 2923.193], "EPS": [2751.551, 161106.747, 209.309, 10913.115], "ETHYLENE": [0.0, 0.0, 1958.198, 77092.454], "EVA": [4061.85, 204428.216, 9484.09, 444115.521], "Epoxide resin": [2430.13, 562182.085, 5683.21, 580330.374], "FlexiblePVC": [2019.804, 108499.054, 1576.053, 104945.094], "HDPE": [14148.689, 652905.031, 82082.996, 3243729.645], "LDPE": [13277.646, 673287.983, 22388.601, 920415.213], "LLDPE": [13351.361, 619787.936, 81743.235, 4041493.164], "MAA": [22.0, 1807.57, 8434.569, 563408.086], "MEG": [23039.902, 475516.988, 1714.894, 40436.123], "METHANOL": [47325.904, 613374.463, 3.517, 258.36], "MX": [89.874, 5812.218, 14277.198, 579834.765], "NBR Latex": [15563.117, 534475.025, 6819.08, 201178.64], "O-xylene": [0.002, 15.489, 4866.286, 192510.911], "Other-PP": [1445.485, 173716.642, 1708.776, 143055.971], "Others PE": [3492.821, 225265.696, 8919.139, 196465.952], "PBS": [0.0, 0.0, 326.785, 54165.285], "PET Bottle": [4388.863, 168745.315, 30939.66, 1160213.488], "PET Other": [5701.519, 286394.833, 11196.722, 392522.957], "PLA": [29.044, 2975.169, 5517.225, 468598.504], "PMMA": [974.474, 84817.88, 901.851, 44055.737], "PO": [36.497, 2447.532, 17999.837, 850179.025], "PP": [27178.232, 1166150.066, 51902.694, 1912295.955], "PP-COPO": [8835.261, 488061.744, 26197.863, 1155723.276], "PS": [5761.844, 426045.682, 12930.812, 567166.382], "PTA": [0.003, 6.159, 104891.193, 2961192.82], "PU": [3291.211, 462494.489, 696.345, 96297.453], "PVC": [6499.418, 199155.049, 26263.936, 757116.742], "PX": [30116.472, 1184349.521, 10199.027, 440642.026], "Phenol": [16.104, 1622.0, 20133.308, 685842.688], "Phenolic resin": [2692.952, 254968.951, 204.155, 34064.768], "Phthalic anhydride": [873.534, 33223.546, 1408.0, 57314.745], "Polyacetal (POM)": [1416.491, 155246.59, 7293.489, 438775.422], "Polyamide": [11085.402, 1320611.133, 10723.729, 1003770.366], "Polycarbonate": [3902.192, 430677.265, 37188.173, 2709232.367], "Propylene": [1518.753, 48078.467, 2266.543, 65917.334], "RigidPVC": [446.023, 18680.173, 2562.165, 193185.498], "SAN Copolymer": [2336.516, 148629.253, 3186.224, 174608.162], "SAP": [1198.122, 88944.024, 83.098, 1578.055], "SBR & S-SBR": [15853.783, 1125474.737, 8437.905, 675723.205], "SBR Latex": [986.754, 56113.602, 71.233, 4512.122], "Styrene": [4166.769, 184244.228, 76.07, 4903.101], "Toluene": [0.743, 205.973, 19618.948, 781242.565], "VCM": [0.0, 0.0, 5999.451, 135872.172], "Cumene": [0.0, 0.0, 0.0, 0.0]}, "2024-07": {"ABS Copolymer": [10861.448, 808963.722, 7988.615, 351893.514], "ACRYLIC ACID": [2340.231, 90063.894, 0.021, 0.163], "AN": [4278.408, 198533.396, 1007.031, 44431.549], "BR": [13160.576, 950636.554, 3182.455, 266741.608], "BUTENE": [419.705, 23636.114, 0.0, 0.0], "Benzene": [0.002, 2.5, 56653.958, 2209781.251], "Bisphenol A": [9759.603, 471631.462, 10491.0, 464418.628], "Butadiene": [0.0, 0.0, 11863.426, 583507.343], "Caprolactam": [37.0, 3177.064, 1304.0, 80013.726], "Cyclohexane": [3011.778, 121212.926, 6496.516, 279204.881], "EO": [116.386, 14203.249, 48.142, 6508.151], "EPS": [2671.08, 154724.677, 39.1, 2208.995], "ETHYLENE": [0.198, 73.696, 8502.924, 330866.125], "EVA": [5294.095, 273017.447, 10313.502, 493070.307], "Epoxide resin": [3120.034, 613165.345, 6341.316, 681883.586], "FlexiblePVC": [2082.944, 148839.639, 1207.597, 81542.993], "HDPE": [19098.58, 848652.804, 86464.64, 3428463.86], "LDPE": [17910.078, 870167.809, 22653.706, 980316.66], "LLDPE": [17355.717, 772880.929, 84811.29, 4144943.607], "MAA": [132.071, 10689.738, 3043.135, 203862.792], "MEG": [21413.849, 420488.493, 1207.06, 28466.335], "METHANOL": [54010.132, 690923.332, 31.341, 3903.577], "MX": [115.199, 8147.192, 14612.745, 587158.083], "NBR Latex": [20126.418, 701918.803, 6502.12, 205972.282], "O-xylene": [0.001, 1.102, 0.0, 0.0], "Other-PP": [1554.356, 162195.847, 1845.099, 179189.43], "Others PE": [3302.183, 197758.411, 8354.681, 209643.47], "PBS": [2.006, 512.346, 214.78, 37413.632], "PET Bottle": [3617.512, 132677.793, 32768.165, 1229796.712], "PET Other": [4399.119, 244878.315, 11165.937, 410048.585], "PLA": [302.167, 30734.572, 4815.329, 397843.35], "PMMA": [627.176, 76844.782, 1008.581, 57915.956], "PO": [1.519, 2509.09, 19147.869, 751737.774], "PP": [33588.364, 1393335.887, 63863.407, 2348931.337], "PP-COPO": [11483.732, 629146.74, 31011.658, 1443061.218], "PS": [6264.469, 455876.024, 15303.352, 643591.655], "PTA": [0.085, 14.368, 118150.83, 3392939.496], "PU": [3235.916, 441694.667, 1072.25, 133486.342], "PVC": [5848.577, 187121.086, 28219.066, 855351.1], "PX": [19980.779, 782608.017, 0.0, 0.0], "Phenol": [6027.459, 229643.085, 18278.869, 635869.297], "Phenolic resin": [2975.895, 297558.127, 174.155, 27128.008], "Phthalic anhydride": [558.952, 22367.705, 742.0, 31919.378], "Polyacetal (POM)": [1860.131, 198778.593, 8406.751, 508083.018], "Polyamide": [10200.812, 1264650.981, 11383.834, 1057747.973], "Polycarbonate": [4200.912, 555780.703, 42557.124, 3245672.803], "Propylene": [7216.501, 224745.944, 6519.667, 188907.184], "RigidPVC": [402.748, 16524.269, 2084.519, 173854.264], "SAN Copolymer": [2529.467, 170007.604, 2526.8, 139865.859], "SAP": [977.956, 72783.625, 198.637, 6602.204], "SBR & S-SBR": [16248.083, 1130264.787, 11273.109, 977612.737], "SBR Latex": [1175.469, 77710.188, 27.86, 597.735], "Styrene": [4795.273, 211759.827, 13.55, 949.485], "Toluene": [3.814, 609.149, 29801.978, 1225320.423], "VCM": [0.0, 0.0, 8998.784, 220509.15], "Cumene": [0.001, 1.124, 0.0, 0.0]}, "2024-08": {"ABS Copolymer": [10373.297, 776490.561, 5775.051, 308645.443], "ACRYLIC ACID": [2769.212, 106177.471, 0.0, 0.0], "AN": [2011.779, 99486.929, 0.0, 0.0], "BR": [9174.71, 730832.785, 2562.812, 216283.094], "BUTENE": [14.82, 984.48, 0.0, 0.0], "Benzene": [0.266, 69.264, 43835.877, 1651317.24], "Bisphenol A": [9067.91, 435369.921, 4960.5, 220594.436], "Butadiene": [0.0, 0.0, 4000.911, 223224.894], "Caprolactam": [25.0, 1906.778, 2840.0, 163557.936], "Cumene": [0.0, 0.0, 0.002, 10.765], "Cyclohexane": [2894.022, 111918.343, 1396.133, 56241.556], "EO": [35.112, 6394.047, 16.123, 2418.015], "EPS": [3299.048, 180021.356, 720.218, 36000.385], "ETHYLENE": [0.0, 0.0, 0.0, 0.0], "EVA": [3707.963, 184218.858, 6291.43, 287938.751], "Epoxide resin": [3347.859, 616957.44, 5777.935, 645246.819], "FlexiblePVC": [1598.209, 110496.194, 1651.621, 113518.302], "HDPE": [18673.255, 799373.805, 84636.591, 3253934.95], "LDPE": [18168.15, 938683.284, 23952.759, 1032940.067], "LLDPE": [16211.394, 730430.361, 91055.453, 4369735.474], "MAA": [143.934, 11996.171, 3431.359, 227059.631], "MEG": [27792.019, 585226.646, 1559.781, 38878.577], "METHANOL": [77698.659, 963259.279, 45.416, 4845.864], "MX": [36.628, 2543.603, 12933.541, 494799.445], "NBR Latex": [21288.583, 752349.234, 6745.12, 219747.169], "O-xylene": [0.001, 3.96, 2485.148, 100630.325], "Other-PP": [1399.035, 137530.258, 1893.899, 174764.33], "Others PE": [4937.304, 303390.384, 8472.39, 192875.372], "PBS": [0.025, 8.005, 331.377, 51993.03], "PET Bottle": [5472.455, 189697.425, 38075.863, 1406949.842], "PET Other": [7523.944, 353339.152, 13599.723, 479922.926], "PLA": [45.767, 5076.889, 3757.375, 300392.568], "PMMA": [736.181, 71501.263, 1656.01, 59329.49], "PO": [18.214, 1397.221, 14933.783, 611901.643], "PP": [23288.846, 1034479.037, 67591.639, 2457369.397], "PP-COPO": [9866.277, 547330.226, 25738.657, 1137565.863], "PS": [6674.999, 462638.043, 14355.487, 582498.462], "PTA": [720.01, 21561.428, 104498.195, 2857419.518], "PU": [3249.171, 418583.146, 1011.469, 118188.763], "PVC": [8400.52, 287489.191, 21741.356, 664832.083], "PX": [30639.377, 1121703.554, 9950.623, 428480.593], "Phenol": [5007.58, 191436.671, 18281.765, 645660.367], "Phenolic resin": [2989.255, 283149.89, 365.724, 52169.262], "Phthalic anhydride": [840.681, 33625.132, 300.0, 12361.277], "Polyacetal (POM)": [2115.282, 200872.646, 6271.165, 391837.796], "Polyamide": [10660.479, 1275534.336, 11837.071, 1072766.401], "Polycarbonate": [4084.517, 490221.274, 38846.77, 2825397.869], "Propylene": [0.0, 0.0, 6999.887, 223024.247], "RigidPVC": [437.056, 16406.785, 2292.425, 183001.685], "SAN Copolymer": [3306.68, 222812.759, 3749.246, 191148.817], "SAP": [1160.964, 71367.961, 493.216, 28977.98], "SBR & S-SBR": [13058.824, 997843.427, 9644.606, 861715.375], "SBR Latex": [1365.837, 88661.257, 21.96, 87.84], "Styrene": [11344.437, 493022.377, 0.002, 0.072], "Toluene": [1.076, 237.292, 20800.991, 828793.87], "VCM": [0.0, 0.0, 8999.232, 217986.728]}, "2024-09": {"ABS Copolymer": [10294.852, 697293.434, 7965.958, 376261.89], "ACRYLIC ACID": [1783.851, 67309.163, 0.0, 0.0], "AN": [1884.26, 77670.519, 3137.648, 139760.393], "BR": [10131.931, 765319.155, 3048.87, 233905.641], "BUTENE": [1609.896, 79472.768, 0.0, 0.0], "Benzene": [0.079, 16.531, 49487.249, 1786573.258], "Bisphenol A": [7813.2, 356510.636, 7099.8, 302031.512], "Butadiene": [0.0, 0.0, 5930.889, 285512.078], "Caprolactam": [55.04, 4274.598, 2104.0, 117389.138], "Cumene": [0.001, 8.014, 0.0, 0.0], "Cyclohexane": [27.943, 2409.932, 131.06, 7201.929], "EO": [127.72, 9015.496, 32.246, 4748.106], "EPS": [2884.277, 158422.552, 591.021, 29277.244], "ETHYLENE": [0.82, 207.413, 0.0, 0.0], "EVA": [4313.814, 190734.633, 3880.0, 167588.794], "Epoxide resin": [2264.015, 519733.417, 4974.768, 543495.863], "FlexiblePVC": [1724.977, 109921.195, 1389.098, 85190.948], "HDPE": [18292.15, 775041.303, 83312.975, 2991423.22], "LDPE": [17604.673, 834765.962, 18883.996, 786753.668], "LLDPE": [17323.597, 708902.081, 108131.907, 4757993.4], "MAA": [82.66, 6203.972, 11029.246, 729850.571], "MEG": [14621.265, 296251.658, 1496.016, 34477.548], "METHANOL": [71904.839, 826960.89, 26.065, 2634.113], "MX": [110.153, 7224.296, 7219.176, 260413.038], "NBR Latex": [17815.822, 629443.921, 5359.06, 163441.453], "O-xylene": [0.0, 0.0, 496.709, 19784.566], "Other-PP": [1713.174, 149049.512, 1488.609, 128708.154], "Others PE": [3896.638, 233975.795, 10005.967, 214007.859], "PBS": [1.1, 273.007, 262.425, 44366.954], "PET Bottle": [9272.433, 315518.224, 33745.448, 1169623.222], "PET Other": [5437.279, 245368.497, 11462.564, 376063.237], "PLA": [47.463, 3991.451, 5095.475, 388512.434], "PMMA": [621.199, 66078.2, 1765.978, 78185.028], "PO": [36.076, 2378.768, 8342.083, 351118.037], "PP": [15963.971, 685510.669, 48928.681, 1741247.337], "PP-COPO": [8686.73, 462587.477, 26509.105, 1120414.638], "PS": [5870.918, 407660.394, 14679.478, 565977.554], "PTA": [0.102, 9.508, 71815.69, 1710711.684], "PU": [2821.849, 420154.102, 1139.496, 130268.047], "PVC": [8760.963, 296104.55, 33058.684, 895836.173], "PX": [0.004, 33.963, 10400.028, 409240.01], "Phenol": [1997.628, 77969.195, 8103.717, 289364.285], "Phenolic resin": [2380.085, 220394.274, 291.983, 42451.877], "Phthalic anhydride": [940.895, 35444.313, 18.0, 723.696], "Polyacetal (POM)": [1752.013, 172531.134, 6016.35, 341399.334], "Polyamide": [10782.83, 1183191.785, 10052.019, 820866.806], "Polycarbonate": [3496.502, 397766.974, 37248.128, 2516265.005], "Propylene": [2261.737, 62807.679, 9270.575, 300901.63], "RigidPVC": [233.199, 10456.174, 2960.853, 251763.63], "SAN Copolymer": [1657.349, 103270.981, 3055.22, 160411.885], "SAP": [544.738, 42631.243, 392.598, 16936.103], "SBR & S-SBR": [12221.799, 950901.859, 9283.832, 785040.961], "SBR Latex": [819.981, 57340.699, 0.001, 0.001], "Styrene": [3.11, 437.014, 5.76, 282.24], "Toluene": [1.464, 219.75, 20613.384, 798472.335], "VCM": [0.0, 0.0, 17997.276, 387874.465]}, "2024-10": {"ABS Copolymer": [11866.009, 814009.093, 8269.731, 329207.008], "ACRYLIC ACID": [1790.688, 62821.172, 0.007, 1.382], "AN": [0.0, 0.0, 1998.41, 73499.891], "BR": [11680.683, 842300.162, 3046.95, 228811.351], "BUTENE": [4879.826, 230389.039, 0.0, 0.0], "Benzene": [0.001, 7.024, 59441.243, 2000602.21], "Bisphenol A": [8731.9, 381632.395, 6626.0, 267777.948], "Butadiene": [1906.145, 100791.321, 4017.817, 185294.086], "Caprolactam": [0.183, 40.75, 2072.0, 109324.523], "Cumene": [0.002, 2.306, 0.0, 0.0], "Cyclohexane": [1.88, 173.369, 2323.64, 91024.391], "EO": [69.984, 11082.43, 32.883, 4182.325], "EPS": [4040.543, 204687.87, 319.85, 15496.323], "ETHYLENE": [0.0, 0.0, 8570.132, 286758.317], "EVA": [5649.875, 237005.234, 3420.181, 141608.136], "Epoxide resin": [2390.778, 532140.872, 4628.961, 509150.1], "FlexiblePVC": [2206.714, 122281.642, 1882.945, 118700.202], "HDPE": [15486.853, 638148.789, 83891.127, 2839222.491], "LDPE": [17074.451, 783183.701, 11867.788, 491900.164], "LLDPE": [18829.337, 741003.732, 119739.025, 4791722.396], "MAA": [169.824, 13462.8, 11990.176, 749873.916], "MEG": [34134.623, 675542.182, 1437.816, 31460.697], "METHANOL": [62722.008, 710039.122, 28.715, 2702.205], "MX": [56.521, 5091.931, 23380.253, 749308.905], "NBR Latex": [16699.094, 556750.484, 7654.16, 222368.81], "O-xylene": [0.0, 0.0, 4162.593, 125882.345], "Other-PP": [1395.441, 146721.457, 2266.297, 176997.908], "Others PE": [3107.217, 170726.602, 11026.048, 240944.503], "PBS": [0.0, 0.0, 275.35, 42038.777], "PET Bottle": [6652.021, 212804.453, 35835.1, 1155259.215], "PET Other": [4298.53, 198282.151, 9562.909, 319518.279], "PLA": [47.664, 4611.507, 3277.4, 241659.963], "PMMA": [620.887, 58547.495, 998.624, 46582.38], "PO": [106.957, 6339.19, 4102.695, 158809.921], "PP": [18602.615, 757828.335, 49833.316, 1721649.473], "PP-COPO": [10269.801, 501948.58, 30601.905, 1190622.805], "PS": [5784.05, 416893.596, 17098.776, 639058.362], "PTA": [0.16, 11.253, 116018.27, 2513950.354], "PU": [3432.526, 395986.882, 1285.664, 155598.842], "PVC": [12195.065, 357196.986, 28718.7, 755508.864], "PX": [38935.988, 1287222.331, 0.0, 0.0], "Phenol": [2127.37, 77025.83, 32649.757, 1053436.424], "Phenolic resin": [2681.6, 250035.336, 307.593, 43299.484], "Phthalic anhydride": [1319.968, 46770.17, 36.0, 1390.461], "Polyacetal (POM)": [2035.6, 198054.014, 6744.044, 379506.914], "Polyamide": [8835.973, 1072211.905, 12753.4, 1028687.075], "Polycarbonate": [4256.29, 423617.268, 37388.025, 2479013.013], "Propylene": [2270.348, 64453.069, 13878.052, 423458.014], "RigidPVC": [1745.807, 65157.801, 2362.199, 192581.409], "SAN Copolymer": [2177.062, 150107.486, 1506.685, 76146.61], "SAP": [983.849, 50256.435, 437.321, 21719.504], "SBR & S-SBR": [14331.072, 1014218.869, 11579.001, 964866.642], "SBR Latex": [1418.968, 97016.715, 0.03, 3.057], "Styrene": [6903.73, 268879.284, 0.0, 0.0], "Toluene": [3.194, 497.394, 25857.938, 946064.226], "VCM": [0.0, 0.0, 8999.086, 175368.253]}, "2024-11": {"ABS Copolymer": [10347.53, 682817.273, 8838.532, 377748.992], "ACRYLIC ACID": [2073.273, 71454.381, 0.0, 0.0], "AN": [1509.722, 57055.479, 1998.897, 78802.655], "BR": [11108.084, 812675.461, 3818.02, 287636.402], "BUTENE": [4986.83, 225334.748, 0.0, 0.0], "Benzene": [0.079, 13.972, 68047.385, 2141720.13], "Bisphenol A": [5676.5, 241612.91, 6697.0, 262503.905], "Butadiene": [0.0, 0.0, 6015.125, 284219.682], "Caprolactam": [25.0, 1679.0, 1063.2, 54213.601], "Cumene": [0.0, 0.0, 0.0, 0.0], "Cyclohexane": [31.544, 3599.58, 1123.826, 40584.004], "EO": [48.57, 3815.783, 0.179, 398.629], "EPS": [3382.015, 177843.188, 339.626, 11572.7], "ETHYLENE": [0.0, 0.0, 8844.51, 274867.639], "EVA": [3287.873, 139620.362, 6651.09, 262505.769], "Epoxide resin": [2363.228, 489437.475, 4023.247, 421131.607], "FlexiblePVC": [2343.202, 132791.332, 1454.798, 79860.424], "HDPE": [11044.093, 451527.307, 90749.794, 3062856.039], "LDPE": [18166.601, 877639.468, 14643.14, 608246.578], "LLDPE": [17149.387, 651969.092, 115455.855, 4658066.04], "MAA": [151.28, 9307.414, 5974.432, 338070.925], "MEG": [14343.34, 282116.284, 1703.616, 38692.094], "METHANOL": [57393.752, 647062.366, 16.086, 1506.92], "MX": [36.747, 2279.38, 13183.897, 384258.893], "NBR Latex": [17469.149, 572748.844, 6902.296, 205648.467], "O-xylene": [0.01, 7.327, 0.0, 0.0], "Other-PP": [1724.824, 135709.565, 1728.351, 138229.585], "Others PE": [3412.429, 214490.762, 10496.304, 207456.313], "PBS": [1.0, 241.848, 415.139, 60319.976], "PET Bottle": [6164.9, 198033.611, 36739.815, 1155691.499], "PET Other": [7052.882, 265833.535, 9833.756, 335687.724], "PLA": [40.563, 3842.426, 4268.614, 315525.218], "PMMA": [721.228, 71291.543, 1127.066, 57102.565], "PO": [69.05, 3861.687, 9885.76, 441456.196], "PP": [24573.089, 956048.589, 44830.213, 1571790.526], "PP-COPO": [11403.212, 568139.359, 29627.049, 1163209.28], "PS": [5626.579, 394159.446, 14833.182, 542218.487], "PTA": [121.206, 1447.483, 129374.73, 2837654.473], "PU": [2925.345, 378054.741, 956.969, 120934.733], "PVC": [9970.205, 283330.927, 18809.544, 500186.179], "PX": [20150.865, 613467.608, 10002.531, 315063.622], "Phenol": [21.041, 817.868, 16053.093, 482952.571], "Phenolic resin": [3088.751, 264645.387, 297.693, 41396.911], "Phthalic anhydride": [931.327, 31050.821, 290.0, 9329.161], "Polyacetal (POM)": [1485.118, 141068.978, 6028.687, 335231.921], "Polyamide": [9114.099, 1012159.738, 9231.957, 727685.292], "Polycarbonate": [4141.439, 453569.274, 28676.985, 1946203.643], "Propylene": [1610.133, 48083.179, 6948.153, 200469.225], "RigidPVC": [1779.356, 63784.625, 2487.069, 193261.799], "SAN Copolymer": [2168.961, 133986.166, 2457.325, 128187.378], "SAP": [1063.949, 77747.99, 1314.677, 67846.929], "SBR & S-SBR": [12993.917, 953787.356, 9446.034, 791128.913], "SBR Latex": [1211.048, 79678.946, 0.002, 0.053], "Styrene": [2671.5, 98147.267, 13.642, 893.651], "Toluene": [0.727, 157.645, 25756.808, 895677.58], "VCM": [0.0, 0.0, 2999.812, 55670.249]}, "2024-12": {"ABS Copolymer": [8830.802, 604894.756, 8135.147, 372936.077], "ACRYLIC ACID": [1738.424, 64448.473, 0.006, 1.044], "AN": [11590.363, 487448.413, 1995.031, 77822.707], "BR": [11652.603, 846723.35, 3595.835, 285558.921], "BUTENE": [5984.375, 276269.311, 0.0, 0.0], "Benzene": [0.002, 3.199, 33211.655, 1104594.437], "Bisphenol A": [6687.5, 289503.822, 7158.4, 280424.109], "Butadiene": [0.0, 0.0, 8843.437, 328741.394], "Caprolactam": [124.54, 6495.29, 784.0, 39051.158], "Cumene": [0.0, 0.0, 0.0, 0.0], "Cyclohexane": [27.047, 2727.158, 590.487, 20298.586], "EO": [41.17, 3292.838, 0.179, 423.559], "EPS": [3950.628, 201649.376, 553.628, 20151.108], "ETHYLENE": [0.074, 87.256, 4798.244, 135227.807], "EVA": [3107.611, 145916.012, 8784.04, 371339.948], "Epoxide resin": [1943.104, 446029.338, 5372.891, 538215.265], "FlexiblePVC": [2386.047, 134242.882, 1214.8, 79390.899], "HDPE": [10465.075, 436511.442, 91742.419, 3220017.059], "LDPE": [10680.457, 524323.448, 18632.668, 796191.712], "LLDPE": [13441.626, 535683.279, 117999.787, 4919445.07], "MAA": [107.6, 6543.644, 9574.805, 497520.93], "MEG": [9047.326, 184258.437, 6381.978, 111130.778], "METHANOL": [30208.593, 356074.846, 3.358, 322.836], "MX": [50.39, 2857.199, 12568.052, 370351.821], "NBR Latex": [14639.524, 495849.302, 7654.191, 219986.845], "O-xylene": [0.012, 51.23, 10192.119, 278103.836], "Other-PP": [1012.9, 110310.228, 947.529, 78720.828], "Others PE": [3094.451, 180189.679, 9674.81, 201635.776], "PBS": [1.025, 249.554, 297.121, 49113.554], "PET Bottle": [7314.92, 237214.264, 41448.42, 1334421.953], "PET Other": [4877.441, 189623.672, 7852.301, 268941.577], "PLA": [47.074, 4717.154, 6605.772, 499102.239], "PMMA": [767.951, 73454.811, 1118.514, 50539.801], "PO": [48.94, 2859.77, 5305.443, 226395.402], "PP": [28901.88, 1139865.034, 59323.179, 2130143.742], "PP-COPO": [7322.442, 374642.261, 19690.958, 834894.867], "PS": [5556.83, 393831.136, 13671.244, 521365.654], "PTA": [0.292, 45.921, 96087.39, 2084060.381], "PU": [3063.767, 364690.527, 984.034, 129810.04], "PVC": [8802.536, 255175.031, 19307.807, 541039.434], "PX": [10000.0, 308870.953, 29505.1, 965762.704], "Phenol": [15163.573, 534458.594, 4983.896, 148234.771], "Phenolic resin": [2416.049, 198935.216, 222.462, 41666.892], "Phthalic anhydride": [1207.627, 39793.592, 18.0, 693.231], "Polyacetal (POM)": [1289.458, 121480.868, 5594.858, 310068.867], "Polyamide": [8019.849, 925098.825, 10008.597, 833692.353], "Polycarbonate": [4097.775, 535581.324, 31418.071, 2204414.376], "Propylene": [0.0, 0.0, 6928.642, 198458.966], "RigidPVC": [1962.609, 69093.652, 3584.739, 310565.458], "SAN Copolymer": [1865.362, 120053.362, 2170.173, 115822.704], "SAP": [499.06, 45247.409, 464.406, 21646.869], "SBR & S-SBR": [15728.292, 1171808.938, 7832.689, 663782.948], "SBR Latex": [798.805, 59220.296, 21.282, 2160.619], "Styrene": [4431.972, 164966.519, 18.14, 1081.467], "Toluene": [2.035, 734.049, 26230.72, 942853.244], "VCM": [0.0, 0.0, 3000.501, 54453.243]}, "2025-01": {"ABS Copolymer": [12200.584, 810794.272, 7845.466, 349802.384], "BR": [15639.962, 1075874.682, 4018.56, 287096.491], "Benzene": [0.001, 7.849, 52298.009, 1613324.851], "Bisphenol A": [10388.5, 441286.476, 4758.0, 195065.162], "Butadiene": [3101.397, 145494.128, 3915.004, 144366.393], "Caprolactam": [0.011, 1.535, 3968.8, 195513.394], "Cyclohexane": [2998.901, 97400.775, 1372.428, 50743.512], "EO": [67.2, 8057.838, 7.676, 2656.505], "EPS": [4454.988, 235358.483, 98.618, 3335.589], "EVA": [4446.127, 197243.176, 6143.5, 259938.632], "Epoxide resin": [3376.82, 544323.878, 5664.234, 557285.272], "FlexiblePVC": [2653.301, 157718.987, 1412.21, 87798.426], "HDPE": [12425.187, 517264.833, 83979.184, 2907288.146], "LDPE": [13841.572, 646091.29, 15255.636, 639255.438], "LLDPE": [14547.489, 608968.275, 107420.22, 4404912.897], "MAA": [42.938, 3348.692, 1643.589, 83741.585], "MEG": [24471.72, 486650.483, 2455.102, 56832.96], "METHANOL": [84188.146, 978233.609, 9.84, 845.221], "MX": [73.313, 4599.771, 14087.418, 398656.687], "NBR Latex": [20312.751, 650299.765, 7982.221, 223799.762], "Other-PP": [1486.171, 149501.773, 1573.69, 136171.935], "Others PE": [3911.679, 241845.225, 6434.841, 155112.384], "PBS": [1.0, 239.902, 144.9, 22624.813], "PET Bottle": [7521.32, 238393.885, 24603.214, 783947.621], "PET Other": [4846.531, 206888.963, 9241.441, 301949.798], "PLA": [80.032, 6755.145, 4042.385, 292996.139], "PMMA": [523.449, 57721.026, 1300.694, 50094.434], "PO": [54.29, 3846.638, 9699.692, 404836.36], "PP": [26995.894, 1096956.366, 51523.967, 1897080.733], "PP-COPO": [9846.066, 519666.246, 24314.065, 1039359.719], "PS": [6679.744, 474428.736, 9443.894, 356997.663], "PTA": [0.14, 16.861, 54498.728, 1205739.355], "PU": [3909.562, 454440.757, 883.707, 99691.699], "PVC": [12625.1, 363824.389, 21555.157, 580434.753], "PX": [20233.848, 619033.484, 9695.895, 314252.344], "Phenol": [6.944, 490.278, 26965.467, 800583.401], "Phenolic resin": [3550.861, 296901.736, 210.731, 31862.896], "Phthalic anhydride": [970.087, 31987.953, 272.002, 8924.946], "Polyacetal (POM)": [2196.635, 207275.92, 5357.414, 296358.708], "Polyamide": [12312.495, 1354719.394, 10071.658, 841454.671], "Polycarbonate": [4708.736, 518315.594, 36957.22, 2600134.533], "Propylene": [2257.818, 66162.197, 2344.499, 66642.877], "RigidPVC": [1396.698, 50182.746, 2862.001, 239025.783], "SAN Copolymer": [2283.464, 143007.124, 1701.436, 91606.011], "SAP": [559.969, 40253.099, 299.454, 12108.593], "SBR & S-SBR": [24223.765, 1660886.832, 11396.329, 945439.553], "SBR Latex": [1030.409, 70847.39, 6.527, 636.175], "Styrene": [6499.007, 241397.338, 21.26, 1275.815], "Toluene": [2.122, 547.683, 15630.99, 530397.425], "VCM": [0.0, 0.0, 2999.995, 55555.424], "ACRYLIC ACID": [2080.92, 74808.983, 0.0, 0.0], "AN": [4481.567, 195788.514, 0.0, 0.0], "BUTENE": [1593.704, 54251.357, 0.0, 0.0], "ETHYLENE": [0.091, 22.71, 0.0, 0.0], "O-xylene": [0.0, 5.11, 0.0, 0.0]}, "2025-02": {"ABS Copolymer": [10489.947, 676452.177, 9314.739, 370751.052], "BR": [8480.473, 595537.5, 3753.314, 286427.535], "Benzene": [0.159, 30.0, 52734.7, 1633295.449], "Bisphenol A": [5287.6, 222742.678, 2669.0, 111037.838], "Butadiene": [0.0, 0.0, 2005.838, 89646.671], "Caprolactam": [53.414, 3757.144, 2691.05, 130386.223], "Cyclohexane": [12.274, 1170.81, 1496.636, 51979.03], "EO": [32.0, 2216.404, 0.216, 435.823], "EPS": [3249.851, 171967.571, 30.62, 1741.952], "ETHYLENE": [0.0, 0.0, 4138.433, 116871.732], "EVA": [4990.997, 228171.401, 8900.152, 378001.75], "Epoxide resin": [2882.106, 523446.732, 6123.366, 637738.325], "FlexiblePVC": [2237.528, 136959.286, 1519.025, 91086.968], "HDPE": [13173.813, 508766.891, 72281.378, 2500803.661], "LDPE": [12354.665, 568515.216, 15133.552, 636253.678], "LLDPE": [15310.565, 606282.154, 113294.321, 4571365.784], "MAA": [107.224, 7031.869, 7250.434, 323450.223], "MEG": [24428.981, 475517.739, 1262.612, 29100.131], "METHANOL": [33436.783, 387277.481, 31.54, 3037.177], "MX": [36.267, 2321.491, 15200.176, 429203.883], "NBR Latex": [13855.899, 420765.119, 7493.18, 216938.755], "O-xylene": [0.001, 5.947, 3965.637, 106882.614], "Other-PP": [836.828, 107970.561, 1559.67, 147984.867], "Others PE": [2055.747, 141256.056, 7276.078, 175079.31], "PBS": [7.078, 775.289, 321.87, 57394.665], "PET Bottle": [6690.769, 208348.513, 32187.994, 1006242.016], "PET Other": [3344.375, 136449.482, 6639.056, 236144.416], "PLA": [2.679, 499.983, 5087.625, 360608.024], "PMMA": [784.668, 84192.093, 544.226, 34845.898], "PO": [105.66, 5702.433, 4822.009, 213892.725], "PP": [21320.642, 855696.904, 44603.553, 1658604.605], "PP-COPO": [8766.166, 440990.132, 26883.583, 1134210.649], "PS": [6333.322, 446896.205, 14346.448, 576561.668], "PTA": [0.301, 32.41, 95466.49, 2183616.306], "PU": [3048.491, 348627.107, 1100.804, 123373.447], "PVC": [10453.164, 291036.424, 20803.844, 549366.884], "PX": [19203.976, 598923.181, 9595.138, 293118.992], "Phenol": [8005.302, 275049.679, 22721.462, 663329.675], "Phenolic resin": [2446.136, 222568.922, 288.088, 36257.527], "Phthalic anhydride": [924.397, 29797.512, 518.0, 17836.287], "Polyacetal (POM)": [1313.054, 137766.1, 7458.276, 403313.549], "Polyamide": [8626.334, 888479.23, 10411.226, 844042.597], "Polycarbonate": [3590.99, 412132.187, 31531.159, 2235521.324], "Propylene": [0.0, 0.0, 4542.516, 123858.932], "RigidPVC": [2805.351, 96064.315, 3770.212, 318727.804], "SAN Copolymer": [1913.852, 120323.014, 1718.55, 92354.169], "SAP": [703.447, 42777.646, 693.455, 28369.046], "SBR & S-SBR": [23586.794, 1584936.804, 11056.899, 911898.415], "SBR Latex": [1000.722, 59607.138, 2.4, 155.595], "Styrene": [2926.308, 109336.576, 2882.673, 102757.92], "Toluene": [1.306, 303.854, 14727.927, 531226.205], "VCM": [0.0, 0.0, 3000.401, 54339.066], "ACRYLIC ACID": [1940.817, 64400.211, 0.0, 0.0], "AN": [11539.121, 488725.153, 0.0, 0.0], "BUTENE": [5406.518, 194368.195, 0.0, 0.0], "Cumene": [0.001, 1.928, 0.0, 0.0]}, "2025-03": {"ABS Copolymer": [13142.54, 830382.1, 8064.607, 280738.673], "ACRYLIC ACID": [1956.101, 66783.729, 0.005, 0.334], "BR": [11866.387, 820714.529, 3771.059, 282700.428], "Benzene": [0.0, 0.0, 35515.499, 1091272.29], "Bisphenol A": [9631.3, 402520.252, 6747.0, 263444.055], "Butadiene": [0.0, 0.0, 3994.938, 176493.38], "Caprolactam": [285.58, 13489.566, 1536.0, 70923.751], "Cyclohexane": [2900.986, 91945.134, 837.675, 28248.013], "EO": [57.11, 3916.37, 16.186, 2196.285], "EPS": [3658.274, 193408.521, 84.0, 3455.475], "ETHYLENE": [1.44, 70.886, 6516.878, 192915.578], "EVA": [5417.587, 240917.727, 13639.393, 593274.841], "Epoxide resin": [2758.582, 509387.142, 5686.753, 596505.22], "FlexiblePVC": [3351.864, 171641.911, 1611.492, 106969.016], "HDPE": [14335.467, 570793.837, 92873.352, 3190215.734], "LDPE": [13005.766, 590513.428, 21946.43, 880240.452], "LLDPE": [14802.649, 589991.403, 124851.62, 4969359.615], "MAA": [107.813, 6189.431, 1522.416, 76087.962], "MEG": [37853.189, 744715.128, 1443.848, 32610.188], "METHANOL": [50104.988, 589381.006, 13.634, 1414.679], "MX": [57.242, 3436.859, 12128.663, 345106.089], "NBR Latex": [16992.144, 517598.105, 9254.37, 256413.554], "O-xylene": [0.0, 0.0, 7313.859, 225560.417], "Other-PP": [1089.984, 117994.306, 1530.56, 122923.652], "Others PE": [3054.307, 211743.282, 8144.263, 193889.82], "PBS": [1.05, 256.389, 153.48, 25901.674], "PET Bottle": [7986.241, 251103.914, 37106.971, 1136642.21], "PET Other": [3602.509, 153702.993, 7443.636, 260751.7], "PLA": [308.859, 25739.37, 6104.181, 428550.585], "PMMA": [720.129, 64558.11, 709.806, 31571.842], "PO": [88.84, 4626.786, 6502.855, 275503.286], "PP": [23809.733, 877955.303, 54701.397, 1943405.546], "PP-COPO": [9067.056, 475498.916, 28483.705, 1141094.284], "PS": [6666.957, 474820.027, 13324.014, 496810.504], "PTA": [100.53, 1948.624, 91944.217, 2078591.744], "PU": [4157.304, 456032.88, 806.908, 98242.987], "PVC": [13370.635, 358051.072, 32412.907, 808995.044], "PX": [0.0, 0.0, 9522.754, 280304.245], "Phenol": [57.691, 3351.867, 14997.221, 428094.638], "Phenolic resin": [2883.556, 239285.905, 214.054, 34174.025], "Phthalic anhydride": [808.68, 26933.584, 320.0, 11149.275], "Polyacetal (POM)": [1572.001, 148710.541, 6817.909, 362676.235], "Polyamide": [10698.713, 1088020.327, 11245.693, 917843.833], "Polycarbonate": [3785.943, 476173.327, 34327.461, 2316903.81], "Propylene": [2280.875, 70244.987, 9253.208, 277595.513], "RigidPVC": [1401.602, 45721.138, 4892.401, 389120.623], "SAN Copolymer": [2205.205, 141773.235, 3458.025, 179908.312], "SAP": [868.641, 78903.513, 901.583, 36434.301], "SBR & S-SBR": [20216.117, 1375059.18, 11133.484, 910316.287], "SBR Latex": [1052.718, 75549.285, 22.01, 1664.058], "Styrene": [582.685, 21907.186, 27.28, 1653.44], "Toluene": [2.238, 211.45, 13901.641, 435882.195], "VCM": [0.0, 0.0, 5999.625, 106719.539], "AN": [14695.049, 664496.947, 0.0, 0.0], "BUTENE": [1500.472, 53717.723, 0.0, 0.0], "Cumene": [0.0, 0.0, 0.0, 0.0]}, "2025-04": {"ABS Copolymer": [12432.206, 798586.488, 8816.594, 313155.041], "ACRYLIC ACID": [1840.275, 65889.444, 0.0, 0.0], "BR": [13428.104, 905399.173, 3317.995, 241253.411], "Benzene": [0.0, 4.826, 38397.555, 1085554.268], "Bisphenol A": [5493.62, 225286.484, 9361.0, 361961.497], "Butadiene": [0.0, 0.0, 2007.395, 84793.425], "Caprolactam": [25.0, 1624.586, 1793.6, 80114.217], "Cyclohexane": [12.52, 1190.583, 530.456, 15687.528], "EO": [73.904, 6136.424, 16.223, 2612.783], "EPS": [3568.299, 183605.366, 399.375, 11392.581], "ETHYLENE": [0.488, 130.77, 4978.381, 145707.068], "EVA": [5091.229, 237601.137, 7997.412, 354875.85], "Epoxide resin": [2066.838, 446899.828, 5511.192, 587622.75], "FlexiblePVC": [2251.955, 116779.272, 1218.562, 87784.448], "HDPE": [11309.662, 503354.53, 82110.398, 2848966.943], "LDPE": [11239.331, 531718.534, 16212.693, 650121.994], "LLDPE": [16033.165, 632216.765, 103355.927, 4115479.813], "MAA": [15.7, 1664.86, 3260.174, 149161.542], "MEG": [57008.393, 1097989.011, 1835.375, 41326.632], "METHANOL": [59772.827, 700308.146, 69.818, 1733.328], "MX": [74.73, 4454.322, 7428.927, 214584.074], "NBR Latex": [12823.576, 400396.668, 7424.56, 201610.026], "O-xylene": [0.0, 0.0, 4990.872, 157465.948], "Other-PP": [1305.833, 126382.809, 1791.475, 151866.967], "Others PE": [4485.944, 241375.452, 5333.812, 145507.209], "PBS": [0.004, 3.481, 198.537, 37241.155], "PET Bottle": [4653.991, 152037.406, 38010.341, 1168556.53], "PET Other": [3682.383, 169420.611, 8592.175, 283269.392], "PLA": [48.101, 5685.059, 4481.425, 315150.247], "PMMA": [1170.288, 98244.344, 756.379, 42478.53], "PO": [90.36, 4491.641, 3681.706, 136756.239], "PP": [24531.937, 927774.363, 52627.249, 1865872.339], "PP-COPO": [10864.574, 523315.185, 23424.664, 980334.215], "PS": [6863.309, 445906.206, 12845.362, 463733.433], "PTA": [0.001, 3.742, 66329.76, 1428534.49], "PU": [2778.745, 314842.083, 1076.992, 109425.618], "PVC": [9876.801, 289349.439, 34507.242, 827986.697], "PX": [19445.429, 553081.945, 9701.595, 292250.751], "Phenol": [6022.371, 208214.912, 29457.408, 811750.915], "Phenolic resin": [2767.917, 240186.347, 288.111, 42162.706], "Phthalic anhydride": [1256.04, 43096.572, 200.0, 6805.217], "Polyacetal (POM)": [1746.35, 167015.495, 5629.133, 303278.283], "Polyamide": [11035.445, 1077778.177, 9351.089, 795973.168], "Polycarbonate": [3730.882, 417029.069, 34634.83, 2383110.581], "Propylene": [1548.473, 48536.79, 8563.822, 243294.651], "RigidPVC": [1597.155, 61191.064, 577.461, 20099.292], "SAN Copolymer": [1661.524, 118760.759, 2179.61, 112352.379], "SAP": [771.816, 54680.747, 995.575, 42360.486], "SBR & S-SBR": [23346.749, 1547436.892, 9724.142, 789937.559], "SBR Latex": [1028.027, 60177.681, 0.201, 12.743], "Styrene": [2539.585, 87676.422, 63.95, 3781.333], "Toluene": [0.7, 177.542, 20550.949, 641499.174], "VCM": [0.0, 0.0, 8999.104, 152794.639], "AN": [11838.021, 519635.172, 0.0, 0.0], "BUTENE": [2348.066, 84444.156, 0.0, 0.0], "Cumene": [0.0, 1.408, 0.0, 0.0]}, "2025-05": {"ABS Copolymer": [11235.095, 685465.802, 8830.351, 352745.928], "ACRYLIC ACID": [2049.672, 66610.371, 0.003, 0.066], "BR": [10022.429, 675519.097, 3526.33, 276093.271], "Benzene": [80.24, 1493.965, 39151.414, 1021516.774], "Bisphenol A": [3782.2, 150333.258, 3793.001, 145008.63], "Butadiene": [2011.85, 84007.463, 0.0, 0.0], "Caprolactam": [25.66, 1701.009, 1312.0, 56422.22], "Cyclohexane": [24.517, 1629.969, 2434.376, 74928.557], "EO": [84.28, 5243.478, 35.971, 6720.891], "EPS": [3372.436, 167520.912, 3.038, 175.046], "ETHYLENE": [0.0, 0.0, 3421.769, 83867.698], "EVA": [9400.312, 440397.507, 4729.414, 203718.979], "Epoxide resin": [2163.23, 474288.837, 5472.173, 562713.898], "FlexiblePVC": [2698.242, 152365.153, 1061.012, 70048.115], "HDPE": [11955.334, 491705.87, 96022.636, 3256748.395], "LDPE": [15731.869, 756300.74, 16267.929, 639486.24], "LLDPE": [17941.9, 723050.462, 117597.203, 4451552.048], "MAA": [57.2, 3004.571, 5655.875, 254218.83], "MEG": [35767.376, 732917.666, 853.736, 19375.013], "METHANOL": [64202.479, 707142.196, 14.486, 1315.335], "MX": [119.556, 7362.751, 6841.869, 181555.992], "NBR Latex": [16107.393, 486129.887, 8129.74, 200974.291], "O-xylene": [0.002, 6.998, 2857.849, 89916.029], "Other-PP": [1007.035, 104139.619, 1720.345, 155457.435], "Others PE": [5106.533, 311287.489, 6389.77, 175847.948], "PBS": [0.1, 16.4, 237.714, 39690.571], "PET Bottle": [4789.36, 133599.456, 35866.743, 1063542.408], "PET Other": [6659.768, 263809.302, 10067.438, 290400.665], "PLA": [25.724, 2483.401, 5102.951, 354234.302], "PMMA": [670.456, 69135.05, 752.507, 46636.189], "PO": [36.441, 2161.505, 8971.583, 377710.275], "PP": [25197.866, 952810.477, 70850.169, 2307080.488], "PP-COPO": [10192.013, 505949.538, 30382.321, 1248026.695], "PS": [7993.191, 504439.179, 12903.904, 461610.439], "PTA": [4.64, 184.857, 109657.9, 2215515.892], "PU": [3598.919, 390341.948, 807.295, 86321.834], "PVC": [17059.523, 456082.326, 29429.714, 696742.983], "PX": [41430.582, 1152004.371, 0.0, 0.0], "Phenol": [12098.123, 394487.248, 20507.602, 527775.824], "Phenolic resin": [2613.503, 224841.175, 361.921, 47512.883], "Phthalic anhydride": [2009.64, 65571.72, 200.0, 6576.542], "Polyacetal (POM)": [1720.783, 165318.434, 6254.852, 345028.21], "Polyamide": [12129.2, 1256412.906, 9166.598, 700833.041], "Polycarbonate": [3775.255, 394641.611, 36234.264, 2395772.644], "Propylene": [0.0, 0.0, 4622.921, 116981.681], "RigidPVC": [1970.964, 77904.674, 1611.184, 95408.089], "SAN Copolymer": [2277.594, 140494.532, 1929.3, 100746.994], "SAP": [927.832, 73750.445, 683.54, 26928.164], "SBR & S-SBR": [16708.133, 1134610.757, 9349.428, 731467.151], "SBR Latex": [1136.74, 67845.754, 3.003, 173.14], "Styrene": [4218.113, 136740.163, 97.56, 5637.044], "Toluene": [2.353, 547.202, 10606.904, 324477.059], "VCM": [0.0, 0.0, 14998.162, 256976.515], "AN": [12557.257, 481575.34, 0.0, 0.0], "BUTENE": [9232.022, 311121.296, 0.0, 0.0], "Cumene": [0.0, 4.4, 0.0, 0.0]}, "2025-06": {"ABS Copolymer": [10342.384, 672079.664, 8118.794, 350818.114], "ACRYLIC ACID": [2097.346, 65725.013, 0.0, 0.0], "BR": [12061.758, 771336.777, 3100.345, 220714.95], "Benzene": [2875.919, 68825.952, 29533.072, 720237.165], "Bisphenol A": [5647.0, 218843.917, 6572.01, 233341.674], "Butadiene": [1898.358, 76866.624, 4032.765, 132184.861], "Caprolactam": [50.36, 2773.259, 1024.0, 41632.966], "Cyclohexane": [0.4, 61.001, 817.321, 20914.102], "EO": [85.821, 12393.611, 0.288, 580.158], "EPS": [2991.69, 154899.813, 47.809, 2307.912], "ETHYLENE": [0.0, 0.0, 0.0, 0.0], "EVA": [8416.918, 352689.258, 10028.392, 412338.324], "Epoxide resin": [2437.052, 490491.578, 4821.433, 514754.714], "FlexiblePVC": [3296.503, 179297.517, 1418.361, 86670.567], "HDPE": [13628.115, 539426.316, 86051.988, 2807112.457], "LDPE": [12227.412, 566783.117, 17005.336, 635635.952], "LLDPE": [15855.9, 649744.976, 121929.221, 4470043.522], "MAA": [59.2, 2958.183, 5215.401, 195190.543], "MEG": [16264.075, 297071.432, 1225.691, 25822.496], "METHANOL": [63499.189, 668087.554, 17.403, 1446.419], "MX": [35.996, 2023.477, 16132.144, 413735.476], "NBR Latex": [14603.482, 406361.727, 13144.1, 316007.782], "O-xylene": [0.0, 0.0, 3636.368, 106904.987], "Other-PP": [2216.768, 180377.356, 1638.125, 135737.053], "Others PE": [4346.721, 270187.51, 4792.186, 134032.001], "PBS": [35.025, 4595.832, 185.64, 27977.205], "PET Bottle": [4118.121, 131360.399, 34732.285, 1031943.423], "PET Other": [9784.409, 311785.848, 10022.395, 279166.529], "PLA": [711.055, 49040.675, 4558.125, 311164.882], "PMMA": [1029.397, 89946.885, 738.36, 47967.197], "PO": [3191.289, 102620.325, 7500.42, 312984.49], "PP": [26996.189, 1004660.931, 71834.236, 2314039.292], "PP-COPO": [11096.917, 529978.783, 36387.85, 1592824.021], "PS": [7755.495, 481659.844, 11457.909, 414121.986], "PTA": [72.655, 1582.468, 77901.99, 1645017.28], "PU": [3350.221, 396231.882, 738.002, 85329.212], "PVC": [13583.547, 334825.045, 31607.137, 736177.452], "PX": [19428.646, 553571.596, 0.0, 0.0], "Phenol": [4001.11, 121761.259, 25333.677, 652888.44], "Phenolic resin": [2939.256, 247406.356, 295.963, 42735.492], "Phthalic anhydride": [684.497, 21878.972, 200.0, 6271.653], "Polyacetal (POM)": [2625.13, 197084.753, 5094.367, 297697.274], "Polyamide": [12777.187, 1246497.362, 9369.892, 736039.841], "Polycarbonate": [3949.939, 466612.074, 31612.927, 2065628.65], "Propylene": [0.0, 0.0, 9376.202, 232076.507], "RigidPVC": [1335.054, 50159.792, 1156.863, 81662.427], "SAN Copolymer": [2177.445, 140264.739, 2336.758, 115053.908], "SAP": [773.827, 55176.338, 574.999, 22396.564], "SBR & S-SBR": [17580.845, 1180207.043, 9230.02, 725126.477], "SBR Latex": [905.848, 65200.522, 11.601, 760.784], "Styrene": [2402.933, 77834.502, 70.83, 3640.157], "Toluene": [1.603, 376.976, 21483.945, 654720.499], "VCM": [0.0, 0.0, 11999.871, 200796.051], "AN": [14391.996, 545134.692, 0.0, 0.0], "BUTENE": [8885.467, 283302.186, 0.0, 0.0], "Cumene": [0.0, 0.0, 0.0, 0.0]}, "2025-07": {"ABS Copolymer": [13302.86, 824551.35, 7371.985, 301181.048], "ACRYLIC ACID": [2212.931, 67798.388, 0.033, 5.359], "AN": [8587.865, 315545.502, 0.003, 0.377], "BR": [13170.431, 784305.635, 3679.298, 233752.995], "BUTENE": [4018.399, 130671.648, 1430.296, 40600.915], "Benzene": [0.107, 20.389, 34613.973, 835621.477], "Bisphenol A": [5132.7, 190601.724, 6675.0, 222508.643], "Butadiene": [0.0, 0.0, 2017.607, 64649.982], "Caprolactam": [466.661, 20803.717, 1040.0, 45050.003], "Cyclohexane": [1.529, 203.434, 793.488, 19503.582], "EO": [32.359, 2632.721, 0.216, 433.819], "EPS": [3405.728, 157831.814, 3.026, 176.338], "ETHYLENE": [0.234, 309.702, 0.0, 0.0], "EVA": [8318.376, 342162.893, 10672.863, 438429.416], "Epoxide resin": [3249.204, 608429.661, 4723.618, 497938.89], "FlexiblePVC": [3327.098, 171948.779, 1521.831, 85977.689], "HDPE": [14509.771, 561998.578, 91619.651, 2945548.779], "LDPE": [13962.806, 636887.84, 13308.595, 498517.882], "LLDPE": [21098.143, 789984.244, 118124.165, 4257632.083], "MAA": [37.21, 1938.647, 6504.159, 258847.452], "MEG": [9343.239, 170426.12, 4243.049, 78928.156], "METHANOL": [57960.12, 591412.477, 21.687, 1886.276], "MX": [53.859, 2800.533, 6042.079, 156104.885], "NBR Latex": [16405.36, 436181.481, 10115.84, 234677.565], "O-xylene": [0.004, 10.395, 2925.412, 83374.444], "Other-PP": [2099.933, 179135.924, 1562.934, 139681.845], "Others PE": [5447.186, 339828.281, 5630.643, 154944.843], "PBS": [1.025, 245.823, 424.702, 71823.328], "PET Bottle": [6135.268, 185207.758, 38043.42, 1129965.159], "PET Other": [5617.357, 214864.357, 11112.274, 329803.247], "PLA": [399.104, 28869.947, 4726.253, 315817.961], "PMMA": [1105.338, 96986.522, 1255.593, 59210.801], "PO": [52.413, 2380.514, 4558.725, 179185.214], "PP": [27463.767, 1034793.355, 63479.905, 2069471.626], "PP-COPO": [13109.797, 609392.442, 32081.158, 1365831.277], "PS": [10690.666, 578036.847, 11294.24, 417865.689], "PTA": [29.71, 198.994, 66765.94, 1471789.14], "PU": [3785.725, 442754.585, 1058.224, 116972.193], "PVC": [14206.26, 352920.716, 30396.255, 715060.815], "PX": [29916.342, 851293.348, 29796.024, 810566.346], "Phenol": [0.608, 612.941, 15405.799, 359514.701], "Phenolic resin": [3138.737, 247404.373, 362.575, 49736.907], "Phthalic anhydride": [999.546, 30683.547, 236.0, 7344.512], "Polyacetal (POM)": [3011.147, 213413.924, 6991.555, 380982.802], "Polyamide": [13498.787, 1315542.867, 9078.178, 747760.157], "Polycarbonate": [5306.183, 539170.196, 37637.21, 2377311.842], "Propylene": [0.0, 0.0, 12486.167, 272044.486], "RigidPVC": [1553.064, 54982.825, 1516.048, 106514.962], "SAN Copolymer": [2436.138, 145544.265, 2251.16, 115099.916], "SAP": [1132.448, 63466.389, 838.081, 33089.867], "SBR & S-SBR": [19889.209, 1280455.054, 10567.899, 787072.773], "SBR Latex": [1300.485, 108493.094, 1.606, 122.979], "Styrene": [523.273, 17148.652, 7.2, 271.35], "Toluene": [0.35, 161.31, 19954.488, 629751.139], "VCM": [0.0, 0.0, 6000.407, 97410.558], "Cumene": [0.0, 1.554, 0.0, 0.0]}, "2025-08": {"ABS Copolymer": [12667.622, 753004.995, 8051.605, 342196.601], "ACRYLIC ACID": [2179.951, 63494.023, 0.121, 17.373], "AN": [5487.556, 190483.941, 0.0, 0.0], "BR": [12770.179, 718221.486, 3388.77, 226895.804], "BUTENE": [2518.28, 77603.579, 0.044, 423.242], "Benzene": [5849.794, 139806.976, 35240.477, 842798.755], "Bisphenol A": [4539.0, 160990.317, 7254.0, 230232.155], "Butadiene": [0.0, 0.0, 0.0, 0.0], "Caprolactam": [25.0, 1562.104, 1123.2, 48849.022], "Cyclohexane": [12.499, 1083.61, 1118.294, 30105.371], "EO": [39.841, 5759.779, 16.008, 2169.152], "EPS": [3412.308, 164648.281, 21.05, 1007.533], "ETHYLENE": [0.908, 535.001, 6250.256, 145969.27], "EVA": [4925.152, 199938.617, 9542.951, 387612.8], "Epoxide resin": [2112.561, 468050.517, 4607.342, 472794.425], "FlexiblePVC": [3070.562, 141533.384, 1822.686, 80418.636], "HDPE": [20270.724, 680592.695, 90399.168, 2880206.049], "LDPE": [14271.936, 669057.635, 15561.074, 578964.347], "LLDPE": [18035.898, 641238.191, 94871.9, 3496602.936], "MAA": [52.715, 2712.503, 4312.14, 178819.585], "MEG": [29211.035, 565530.107, 1348.231, 27161.443], "METHANOL": [56337.747, 565312.084, 35.28, 3125.459], "MX": [90.714, 4669.178, 17048.198, 446932.042], "NBR Latex": [12589.816, 330257.533, 13622.34, 304236.026], "O-xylene": [0.002, 2.91, 2095.611, 57687.951], "Other-PP": [1799.145, 139444.692, 1686.504, 118961.654], "Others PE": [6122.207, 336964.019, 3979.801, 112459.279], "PBS": [16.0, 2852.343, 83.831, 15308.678], "PET Bottle": [5430.146, 162011.62, 40777.847, 1167130.502], "PET Other": [4839.425, 180398.299, 10760.611, 314560.56], "PLA": [125.202, 12544.47, 4004.825, 265421.055], "PMMA": [674.795, 64044.275, 712.154, 45954.352], "PO": [52.405, 3064.045, 17791.889, 557346.558], "PP": [31768.067, 1082283.052, 66247.931, 2089538.45], "PP-COPO": [11022.837, 505873.159, 29540.45, 1321149.727], "PS": [9854.25, 555596.609, 9913.046, 365194.735], "PTA": [28.001, 343.339, 113352.53, 2449062.688], "PU": [2923.761, 330237.925, 846.686, 101406.091], "PVC": [16220.634, 401171.502, 47156.492, 1037271.426], "PX": [48367.427, 1382824.626, 0.277, 61.421], "Phenol": [12185.022, 344296.273, 20130.622, 493210.138], "Phenolic resin": [2493.09, 201711.276, 319.443, 48269.504], "Phthalic anhydride": [1470.632, 44202.998, 0.0, 0.0], "Polyacetal (POM)": [3035.966, 239419.075, 4384.807, 237522.834], "Polyamide": [13494.789, 1223463.327, 10325.406, 768286.369], "Polycarbonate": [3959.722, 423330.944, 36396.12, 2237829.427], "Propylene": [2250.747, 139559.977, 0.0, 0.0], "RigidPVC": [2169.335, 72734.899, 1061.219, 75901.886], "SAN Copolymer": [1764.081, 103926.944, 1760.875, 84492.96], "SAP": [738.042, 48339.853, 1135.25, 43723.698], "SBR & S-SBR": [18263.728, 1081721.366, 10310.089, 762658.732], "SBR Latex": [928.391, 48729.653, 0.007, 0.36], "Styrene": [2606.6, 85164.505, 2995.513, 90001.072], "Toluene": [0.943, 186.967, 10629.367, 319738.023], "VCM": [0.0, 0.0, 5999.826, 96484.148], "Cumene": [0.0, 0.592, 0.0, 0.0]}, "2025-09": {"ABS Copolymer": [11686.367, 714647.406, 7868.258, 346071.977], "ACRYLIC ACID": [2159.292, 64303.685, 0.0, 0.0], "AN": [13301.013, 474336.032, 0.001, 0.032], "BR": [11733.683, 675129.406, 2553.025, 175446.594], "BUTENE": [1463.568, 46563.255, 0.0, 0.0], "Benzene": [0.0, 2.915, 41413.194, 1027832.272], "Bisphenol A": [4843.64, 171648.121, 5894.0, 192369.788], "Butadiene": [0.0, 0.0, 2023.368, 63497.634], "Caprolactam": [5.401, 1162.792, 1784.8, 69350.856], "Cyclohexane": [27.762, 3316.426, 2133.511, 66474.123], "EO": [81.221, 11290.519, 0.288, 584.03], "EPS": [4016.592, 199517.607, 4.036, 256.243], "ETHYLENE": [0.0, 0.0, 0.0, 0.0], "EVA": [7207.28, 298180.377, 8834.045, 364821.395], "Epoxide resin": [2312.185, 476836.795, 3000.972, 342405.413], "FlexiblePVC": [2880.301, 145402.012, 1708.63, 71440.438], "HDPE": [14554.869, 510232.134, 85124.065, 2658712.911], "LDPE": [14376.888, 611532.415, 16227.82, 598657.469], "LLDPE": [22261.177, 783326.428, 106285.662, 3907194.595], "MAA": [162.4, 7295.261, 2225.371, 78056.924], "MEG": [12095.046, 231092.62, 1354.212, 29254.107], "METHANOL": [41337.38, 413097.652, 41.592, 3233.191], "MX": [86.27, 5371.276, 6375.276, 177673.01], "NBR Latex": [14003.585, 367494.121, 10869.33, 246314.13], "O-xylene": [0.004, 17.014, 0.0, 0.0], "Other-PP": [1708.389, 137441.452, 1766.207, 135898.264], "Others PE": [3904.566, 240696.565, 4103.584, 108722.15], "PBS": [17.525, 2201.047, 262.6, 46208.03], "PET Bottle": [4134.021, 120274.634, 35837.95, 1033179.379], "PET Other": [4055.218, 170798.337, 7118.788, 209846.386], "PLA": [262.303, 19689.642, 4964.269, 329854.544], "PMMA": [772.868, 75581.303, 871.736, 49458.276], "PO": [70.316, 3787.839, 17412.72, 652170.149], "PP": [22922.418, 843445.482, 68278.245, 2131952.29], "PP-COPO": [9943.669, 481597.974, 29785.887, 1294939.238], "PS": [10929.094, 562049.46, 13042.483, 467145.266], "PTA": [0.002, 1.006, 99584.841, 2121759.888], "PU": [3186.16, 323972.375, 831.773, 89862.787], "PVC": [13657.092, 331083.249, 43873.52, 979052.798], "PX": [30694.854, 861688.203, 9796.41, 284938.577], "Phenol": [5097.657, 141499.698, 4517.453, 106742.013], "Phenolic resin": [2760.23, 226966.816, 156.312, 23255.182], "Phthalic anhydride": [889.946, 25775.561, 56.0, 1949.41], "Polyacetal (POM)": [1983.063, 188533.279, 6049.283, 335764.838], "Polyamide": [14203.812, 1259627.543, 8532.905, 745753.785], "Polycarbonate": [4386.504, 461436.506, 33817.061, 2181923.259], "Propylene": [2320.742, 151609.358, 11660.18, 256339.105], "RigidPVC": [1717.287, 65899.262, 2097.606, 157163.993], "SAN Copolymer": [1679.81, 101204.096, 2714.385, 126501.84], "SAP": [602.016, 38992.495, 1160.559, 43766.841], "SBR & S-SBR": [17573.996, 1073624.894, 11773.891, 880883.061], "SBR Latex": [592.609, 31317.337, 27.002, 1193.945], "Styrene": [2034.586, 62699.348, 27.43, 1762.289], "Toluene": [2.16, 286.547, 8859.577, 262461.248], "VCM": [0.0, 0.0, 9000.07, 142920.763], "Cumene": [0.001, 1.217, 0.0, 0.0]}, "2025-10": {"ABS Copolymer": [12039.61, 700068.997, 7773.396, 317695.81], "ACRYLIC ACID": [2006.817, 61244.001, 0.028, 4.373], "AN": [18159.068, 618955.275, 0.0, 0.0], "BR": [10475.046, 589270.882, 2817.717, 177443.896], "BUTENE": [1959.742, 61514.631, 0.012, 19.012], "Benzene": [80.24, 1282.989, 36025.02, 828180.824], "Bisphenol A": [988.014, 34164.624, 5754.0, 181711.281], "Butadiene": [0.0, 0.0, 0.0, 0.0], "Caprolactam": [0.0, 0.0, 1829.6, 69190.849], "Cyclohexane": [47.424, 4578.464, 1565.661, 36956.725], "EO": [74.007, 8767.978, 1.053, 678.233], "EPS": [3788.588, 182395.719, 69.514, 2489.22], "ETHYLENE": [2007.964, 49937.89, 0.0, 0.0], "EVA": [7866.07, 346122.52, 10218.627, 425986.872], "Epoxide resin": [2714.706, 550404.568, 5243.441, 516583.783], "FlexiblePVC": [3612.321, 180721.637, 1561.122, 75602.046], "HDPE": [14800.748, 524283.008, 84924.97, 2613360.878], "LDPE": [17216.853, 761090.444, 18810.49, 673996.024], "LLDPE": [19981.301, 686688.337, 104905.246, 3730836.494], "MAA": [96.393, 4239.363, 3153.235, 109077.424], "MEG": [20421.459, 364933.436, 1820.136, 36185.659], "METHANOL": [68975.94, 676244.716, 30.981, 2149.704], "MX": [145.583, 7483.205, 14796.996, 370726.497], "NBR Latex": [14512.487, 355427.377, 11922.241, 264496.698], "O-xylene": [0.0, 0.0, 0.0, 0.0], "Other-PP": [1602.902, 136407.548, 1826.081, 132248.958], "Others PE": [4508.71, 253679.316, 3892.255, 109614.008], "PBS": [1.0, 228.492, 232.258, 37267.913], "PET Bottle": [5161.942, 146385.501, 34016.275, 946584.888], "PET Other": [5099.807, 193830.094, 9847.503, 254915.109], "PLA": [546.618, 40212.881, 5423.35, 349736.89], "PMMA": [836.028, 64473.868, 1161.253, 59269.521], "PO": [122.487, 5682.794, 14118.991, 379865.087], "PP": [25250.168, 898990.989, 52364.219, 1615726.055], "PP-COPO": [11248.211, 532491.858, 27940.61, 1181560.717], "PS": [11593.962, 586857.877, 13211.17, 460369.011], "PTA": [20.541, 570.958, 97581.25, 1958104.225], "PU": [3275.575, 333761.945, 908.539, 109320.877], "PVC": [14339.976, 331960.905, 45270.955, 964914.99], "PX": [44035.526, 1287374.296, 9803.923, 278551.805], "Phenol": [2105.01, 61096.864, 32712.098, 789307.713], "Phenolic resin": [2928.499, 223891.1, 195.056, 36038.997], "Phthalic anhydride": [1267.463, 34703.435, 0.0, 0.174], "Polyacetal (POM)": [2939.359, 212604.285, 5470.953, 287607.272], "Polyamide": [10858.402, 1000529.286, 12526.719, 925943.808], "Polycarbonate": [4630.697, 498538.531, 38198.014, 2367083.279], "Propylene": [6846.072, 354716.139, 11459.057, 274459.69], "RigidPVC": [1922.64, 61416.972, 673.511, 35778.029], "SAN Copolymer": [1697.242, 98136.929, 1963.135, 87791.584], "SAP": [996.546, 60697.232, 1471.792, 55733.299], "SBR & S-SBR": [15932.15, 951825.087, 12578.97, 911287.865], "SBR Latex": [891.808, 50094.983, 0.005, 0.2], "Styrene": [2669.398, 85206.526, 27.28, 1500.127], "Toluene": [1.337, 330.909, 12306.479, 345645.315], "VCM": [0.0, 0.0, 5999.945, 95716.248], "Cumene": [0.0, 1.028, 0.0, 0.0]}, "2025-11": {"ABS Copolymer": [12108.248, 701144.69, 7658.786, 333608.453], "ACRYLIC ACID": [1881.808, 59964.036, 0.003, 0.081], "AN": [8979.101, 176230.033, 0.0, 0.0], "BR": [12168.625, 671002.324, 3589.739, 212355.625], "BUTENE": [3435.473, 110212.39, 0.0, 0.0], "Benzene": [0.0, 7.578, 17455.368, 435995.571], "Bisphenol A": [4768.402, 166361.493, 5430.0, 172877.663], "Butadiene": [0.0, 0.0, 4026.503, 104275.837], "Caprolactam": [50.0, 2306.889, 1304.4, 49145.104], "Cyclohexane": [26.796, 2277.687, 34.222, 1433.091], "EO": [23.693, 5636.829, 16.074, 2287.054], "EPS": [4870.205, 229612.792, 55.122, 2311.053], "ETHYLENE": [0.0, 0.0, 0.0, 0.0], "EVA": [10717.726, 468794.042, 8355.998, 345547.638], "Epoxide resin": [2873.386, 505872.408, 4843.554, 501309.005], "FlexiblePVC": [3384.014, 166760.775, 1612.293, 83968.431], "HDPE": [10240.695, 385800.959, 84581.224, 2625151.477], "LDPE": [16339.877, 736899.067, 19712.303, 692703.554], "LLDPE": [15774.448, 546542.467, 96603.055, 3402204.65], "MAA": [66.542, 3207.762, 4064.829, 160561.826], "MEG": [3546.766, 73340.083, 1060.138, 21389.359], "METHANOL": [29781.677, 289277.388, 15.638, 1469.994], "MX": [42.519, 2312.013, 6348.884, 182185.008], "NBR Latex": [11017.145, 283077.918, 11540.912, 251193.826], "O-xylene": [0.0, 0.0, 0.0, 0.0], "Other-PP": [1785.601, 134302.07, 1850.842, 131626.95], "Others PE": [4322.203, 249860.762, 3742.294, 99012.589], "PBS": [5.0, 1273.038, 361.73, 50422.516], "PET Bottle": [9093.842, 240572.431, 27965.91, 793900.424], "PET Other": [4478.351, 167551.118, 6711.127, 185854.987], "PLA": [208.303, 22442.939, 4169.195, 278203.189], "PMMA": [750.06, 63038.204, 901.858, 54918.755], "PO": [16.14, 777.451, 4279.959, 170499.941], "PP": [22862.893, 816387.137, 46355.425, 1434508.115], "PP-COPO": [12246.412, 539862.045, 26292.552, 1126859.863], "PS": [12474.172, 666715.98, 9229.09, 351765.96], "PTA": [20.245, 485.251, 57874.14, 1174038.547], "PU": [2605.515, 293414.579, 880.1, 112118.344], "PVC": [12896.455, 305879.654, 31002.932, 671995.722], "PX": [20340.283, 540130.05, 0.0, 0.0], "Phenol": [2976.111, 87296.866, 16196.512, 390563.722], "Phenolic resin": [2869.724, 231159.394, 224.667, 42937.952], "Phthalic anhydride": [2193.549, 60247.719, 0.0, 0.0], "Polyacetal (POM)": [1845.865, 192888.485, 5085.657, 271266.592], "Polyamide": [10834.356, 1022896.066, 11363.726, 807961.454], "Polycarbonate": [4469.562, 457255.735, 32879.819, 2175154.646], "Propylene": [0.0, 0.0, 2248.953, 53958.212], "RigidPVC": [2347.6, 78865.82, 1137.751, 37761.606], "SAN Copolymer": [1342.713, 75198.627, 1766.375, 82098.219], "SAP": [802.114, 51734.587, 973.835, 33986.854], "SBR & S-SBR": [15737.051, 934978.629, 11873.013, 853095.194], "SBR Latex": [1223.847, 71904.948, 0.235, 31.073], "Styrene": [2589.605, 78146.13, 23.1, 1451.89], "Toluene": [1.269, 201.322, 14322.664, 423863.543], "VCM": [0.0, 0.0, 6001.68, 92589.356], "Cumene": [0.0, 1.541, 0.0, 0.0]}, "2025-12": {"ABS Copolymer": [12824.514, 707736.993, 7455.121, 285883.129], "ACRYLIC ACID": [2154.269, 65227.908, 0.011, 1.775], "AN": [15224.483, 502615.69, 0.0, 0.0], "BR": [13364.254, 704054.309, 3697.2, 215285.658], "BUTENE": [970.455, 30635.909, 0.0, 0.0], "Benzene": [0.105, 17.546, 11460.577, 289781.586], "Bisphenol A": [5083.5, 172488.425, 4462.0, 142717.142], "Butadiene": [0.002, 28.66, 2016.033, 45446.351], "Caprolactam": [195.786, 7503.591, 769.6, 30305.052], "Cyclohexane": [0.645, 256.166, 801.957, 18251.928], "EO": [20.299, 2614.949, 0.144, 290.306], "EPS": [2898.657, 138950.772, 7.74, 124.184], "ETHYLENE": [0.195, 71.362, 0.0, 0.0], "EVA": [13004.695, 510119.787, 7769.155, 307973.142], "Epoxide resin": [2732.973, 509417.325, 4230.465, 450439.782], "FlexiblePVC": [4284.107, 181595.544, 1325.263, 71898.458], "HDPE": [12676.148, 470588.04, 85928.984, 2595841.747], "LDPE": [15890.551, 678664.349, 22617.769, 772696.25], "LLDPE": [18266.337, 612219.375, 92046.015, 3168340.705], "MAA": [74.426, 3149.75, 5756.457, 205318.79], "MEG": [14921.821, 245481.237, 1771.022, 33692.418], "METHANOL": [55489.532, 534591.467, 63.76, 3004.7], "MX": [68.881, 3646.005, 6232.351, 171421.312], "NBR Latex": [15199.008, 370959.819, 14454.527, 294503.774], "O-xylene": [0.0, 4.85, 0.001, 0.032], "Other-PP": [1035.59, 113514.752, 1664.796, 119582.302], "Others PE": [6789.457, 355083.833, 4133.398, 114358.938], "PBS": [1.64, 510.039, 437.651, 68725.315], "PET Bottle": [3389.554, 100191.639, 29331.58, 809990.365], "PET Other": [4316.627, 161588.404, 10682.612, 294438.287], "PLA": [233.411, 20871.493, 7681.962, 507247.752], "PMMA": [668.343, 60962.84, 975.648, 54431.787], "PO": [69.907, 3012.562, 3212.416, 127373.963], "PP": [22104.529, 810784.863, 52121.58, 1557024.334], "PP-COPO": [10700.815, 488189.242, 22476.803, 895290.086], "PS": [11509.797, 588114.559, 9233.413, 322447.855], "PTA": [109.29, 2056.657, 97240.23, 1971241.595], "PU": [2858.931, 324115.36, 716.958, 91576.932], "PVC": [14356.026, 328484.72, 36100.022, 745887.323], "PX": [23952.792, 640366.085, 0.0, 0.0], "Phenol": [6300.509, 178479.012, 7334.44, 195551.653], "Phenolic resin": [3049.834, 229809.602, 254.683, 48904.78], "Phthalic anhydride": [2032.54, 54234.726, 0.0, 0.0], "Polyacetal (POM)": [1739.15, 159703.83, 5093.77, 256067.413], "Polyamide": [13739.7, 1231325.942, 9682.598, 721269.37], "Polycarbonate": [4788.318, 521046.699, 35744.622, 2248562.317], "Propylene": [1.2, 234.791, 9177.815, 235222.146], "RigidPVC": [2227.395, 72715.959, 1456.961, 70833.315], "SAN Copolymer": [1949.101, 101163.741, 1840.689, 85223.79], "SAP": [834.226, 48347.381, 765.417, 28128.88], "SBR & S-SBR": [21276.367, 1150573.793, 12579.069, 908138.889], "SBR Latex": [961.629, 61711.948, 8.451, 1672.576], "Styrene": [4.138, 515.403, 0.0, 0.0], "Toluene": [1.68, 396.561, 9831.554, 300795.504], "VCM": [0.0, 0.0, 3000.562, 45388.107], "Cumene": [0.0, 0.0, 0.0, 0.0]}, "2026-01": {"ABS Copolymer": [12896.026, 684690.223, 6256.971, 222990.722], "BR": [12565.772, 612449.75, 3979.904, 216692.943], "Benzene": [0.0, 0.0, 12293.919, 267140.205], "Bisphenol A": [8111.803, 266587.418, 8186.002, 246548.145], "Caprolactam": [430.24, 18292.252, 2346.4, 91648.211], "Cyclohexane": [0.951, 206.378, 1886.598, 49171.087], "EO": [119.033, 14230.475, 16.269, 2241.958], "EPS": [2923.365, 140724.037, 46.759, 1428.507], "ETHYLENE": [0.0, 0.0, 7705.579, 181089.09], "EVA": [11482.868, 423934.182, 9168.57, 339780.829], "Epoxide resin": [3266.605, 532131.813, 5132.644, 499960.815], "FlexiblePVC": [4050.816, 184628.263, 1520.709, 77064.31], "HDPE": [14306.484, 499494.704, 81144.79, 2320896.094], "LDPE": [19734.989, 799180.047, 18901.637, 619950.046], "LLDPE": [18133.44, 590569.524, 83369.336, 2715320.899], "MAA": [74.493, 3149.233, 3723.161, 122272.792], "MEG": [11871.987, 209156.231, 2255.014, 40349.667], "METHANOL": [45154.497, 424745.714, 18.661, 1316.52], "MX": [36.333, 2372.01, 14787.632, 385912.679], "NBR Latex": [17835.042, 406965.387, 14646.088, 294603.582], "O-xylene": [0.0, 0.0, 2007.448, 47823.369], "Other-PP": [1521.04, 132530.114, 1802.406, 124690.376], "Others PE": [9319.401, 394254.757, 3359.735, 103121.484], "PBS": [26.26, 2860.541, 138.261, 23744.232], "PET Bottle": [5276.01, 142535.778, 26000.94, 714568.255], "PET Other": [6620.932, 234097.817, 11449.527, 307486.035], "PLA": [92.953, 7621.5, 6378.775, 383770.512], "PMMA": [620.236, 52272.572, 742.543, 41389.956], "PO": [106.697, 4396.897, 6286.962, 262660.985], "PP": [20328.914, 685703.906, 54453.49, 1586006.207], "PP-COPO": [12062.729, 501070.548, 27074.033, 1073739.012], "PS": [12487.72, 634469.915, 10094.584, 381744.974], "PTA": [0.0, 0.648, 59800.66, 1199156.73], "PU": [2947.813, 295194.619, 694.101, 77923.933], "PVC": [10471.809, 232148.117, 51141.16, 962323.549], "Phenol": [0.004, 28.75, 20243.27, 491129.308], "Phenolic resin": [2877.735, 216552.985, 223.562, 33764.583], "Polyacetal (POM)": [2095.176, 198352.111, 6433.84, 322991.812], "Polyamide": [15287.821, 1320020.496, 8609.138, 691716.295], "Polycarbonate": [5087.237, 485893.665, 38875.197, 2391003.253], "Propylene": [2272.458, 54675.05, 9238.901, 210209.268], "RigidPVC": [1646.405, 53864.635, 910.65, 53525.162], "SAN Copolymer": [1759.29, 91486.796, 1506.9, 67422.826], "SAP": [775.967, 49084.5, 741.869, 29993.305], "SBR & S-SBR": [20690.431, 1131531.394, 11662.589, 809677.062], "SBR Latex": [830.011, 36335.147, 0.007, 0.271], "Toluene": [2.975, 424.454, 21295.991, 606942.805], "VCM": [0.0, 0.0, 3000.185, 41896.545], "ACRYLIC ACID": [1797.885, 51420.323, 0.0, 0.0], "AN": [7018.173, 232076.069, 0.0, 0.0], "BUTENE": [3514.166, 110677.841, 0.0, 0.0], "Butadiene": [9820.067, 301680.545, 0.0, 0.0], "Cumene": [0.001, 1.102, 0.0, 0.0], "PX": [35529.352, 948058.717, 0.0, 0.0], "Phthalic anhydride": [2801.81, 69744.191, 0.0, 0.0], "Styrene": [2581.317, 71372.123, 0.0, 0.0]}, "2026-02": {"ABS Copolymer": [10304.196, 559173.5, 6383.095, 249585.994], "ACRYLIC ACID": [2403.139, 69902.598, 0.0, 0.004], "BR": [11425.924, 586608.951, 3074.884, 187776.145], "Benzene": [0.003, 4.627, 15392.827, 379699.461], "Bisphenol A": [6569.611, 215008.798, 6219.0, 191241.788], "Caprolactam": [1467.923, 62324.895, 1307.2, 52673.686], "Cyclohexane": [43.325, 2123.127, 33.957, 1380.463], "EO": [80.527, 5101.29, 16.014, 2193.566], "EPS": [4073.861, 203548.206, 57.1, 1888.374], "ETHYLENE": [0.0, 0.0, 0.0, 0.0], "EVA": [15873.363, 588024.324, 9173.189, 337082.18], "Epoxide resin": [2739.345, 523724.203, 4503.279, 433184.192], "FlexiblePVC": [4822.582, 206078.101, 1991.718, 114189.996], "HDPE": [10854.131, 375571.626, 81913.0, 2351116.552], "LDPE": [15132.27, 562507.821, 12990.412, 433802.641], "LLDPE": [18865.671, 568620.792, 89457.756, 2963452.199], "MAA": [96.4, 3881.132, 2038.811, 66211.575], "MEG": [5816.064, 86807.847, 1319.067, 25004.594], "METHANOL": [40816.005, 377608.718, 22.094, 1591.699], "MX": [71.767, 3514.649, 4464.684, 108460.724], "NBR Latex": [14995.513, 343446.673, 15271.14, 330186.283], "O-xylene": [0.0, 0.0, 0.0, 0.0], "Other-PP": [1310.118, 106297.98, 1509.828, 116849.542], "Others PE": [7736.338, 327055.397, 3817.489, 117437.889], "PBS": [0.06, 24.505, 167.825, 24016.486], "PET Bottle": [5930.003, 159148.541, 31880.903, 876767.606], "PET Other": [2231.734, 100711.446, 9211.795, 241564.639], "PLA": [92.16, 8695.313, 6940.666, 417946.446], "PMMA": [628.856, 51481.024, 588.295, 34280.395], "PO": [36.11, 1457.054, 6066.659, 221988.094], "PP": [27029.479, 855049.992, 55044.884, 1605285.092], "PP-COPO": [8863.706, 394896.273, 25060.833, 941765.757], "PS": [10167.646, 488003.552, 11482.704, 420757.95], "PTA": [0.0, 1.389, 67239.45, 1380481.98], "PU": [3292.377, 312941.063, 990.595, 106760.713], "PVC": [10308.3, 214421.865, 44850.357, 873120.671], "Phenol": [0.426, 322.106, 19145.354, 453265.921], "Phenolic resin": [2951.886, 207314.859, 255.356, 41269.832], "Polyacetal (POM)": [1703.191, 169088.941, 5801.632, 279380.27], "Polyamide": [11127.003, 956001.257, 12744.581, 923390.358], "Polycarbonate": [5394.617, 463482.809, 44787.383, 2660819.348], "Propylene": [1573.847, 35162.333, 2240.778, 49630.816], "RigidPVC": [613.922, 21132.699, 1879.51, 118354.582], "SAN Copolymer": [1401.064, 72554.898, 2636.433, 119908.587], "SAP": [768.185, 35958.494, 297.536, 11005.7], "SBR & S-SBR": [16882.717, 936523.623, 11784.47, 813730.812], "SBR Latex": [672.265, 31808.701, 24.802, 1390.125], "Styrene": [625.222, 19474.246, 44.631, 2757.907], "Toluene": [0.044, 17.9, 13161.392, 358743.131], "VCM": [0.0, 0.0, 8999.442, 127698.441], "AN": [10605.058, 348608.261, 0.0, 0.0], "BUTENE": [2927.422, 90121.403, 0.0, 0.0], "Butadiene": [3973.136, 134016.647, 0.0, 0.0], "Cumene": [0.0, 1.576, 0.0, 0.0], "PX": [0.0, 0.0, 0.0, 0.0], "Phthalic anhydride": [2686.467, 68384.001, 0.0, 0.0]}, "2026-03": {"ABS Copolymer": [12296.836, 645851.267, 6813.346, 259654.035], "ACRYLIC ACID": [2710.9, 77115.862, 0.12, 18.263], "BR": [12960.351, 698523.002, 2962.323, 192254.283], "Benzene": [0.0, 1.146, 44355.225, 1092756.157], "Bisphenol A": [7212.05, 251306.996, 7398.0, 231454.725], "Butadiene": [1525.863, 63257.704, 2008.678, 51444.646], "Caprolactam": [1617.963, 66750.546, 1059.0, 46478.617], "Cyclohexane": [65.941, 5874.392, 2595.561, 68572.956], "EO": [95.754, 5115.297, 32.016, 3968.332], "EPS": [5223.312, 259873.591, 51.331, 2154.981], "ETHYLENE": [9776.721, 213846.963, 2996.301, 73374.441], "EVA": [10633.899, 404267.117, 8727.55, 329416.918], "Epoxide resin": [2730.365, 540290.754, 5686.831, 522789.483], "FlexiblePVC": [6483.691, 292967.457, 1566.123, 74668.942], "HDPE": [16065.573, 589884.704, 76337.654, 2508317.706], "LDPE": [15528.436, 628632.776, 11827.529, 414232.489], "LLDPE": [21334.104, 706562.481, 79327.808, 2936829.98], "MAA": [155.96, 6409.725, 1579.643, 55076.996], "MEG": [41995.462, 615189.858, 1976.132, 40349.143], "METHANOL": [63396.52, 633965.674, 12.875, 974.437], "MX": [114.981, 4641.794, 9761.227, 248440.812], "NBR Latex": [16530.105, 405755.893, 11599.103, 333841.707], "O-xylene": [0.0, 0.0, 0.0, 0.0], "Other-PP": [1643.709, 145620.161, 1794.291, 133530.338], "Others PE": [5680.019, 296477.878, 4747.028, 150842.698], "PBS": [1.775, 381.854, 376.45, 48528.651], "PET Bottle": [4056.251, 116618.432, 30959.155, 920448.696], "PET Other": [5142.192, 180759.604, 12044.044, 315031.752], "PLA": [431.974, 29180.678, 3902.253, 236812.746], "PMMA": [934.768, 70853.423, 1037.455, 46476.454], "PO": [16.051, 702.228, 28127.546, 962207.921], "PP": [26304.16, 905570.461, 40112.633, 1275865.367], "PP-COPO": [11265.234, 518280.877, 20873.067, 881333.651], "PS": [10093.436, 522863.72, 12717.214, 450748.122], "PTA": [0.263, 27.377, 68917.96, 1648880.242], "PU": [3413.335, 356995.872, 966.138, 89457.873], "PVC": [26113.724, 551344.994, 47812.018, 997935.242], "PX": [0.001, 0.829, 19521.6, 681915.048], "Phenol": [0.008, 42.378, 11635.769, 270676.269], "Phenolic resin": [3367.121, 257394.526, 208.415, 33755.275], "Polyacetal (POM)": [2154.421, 185983.679, 5739.46, 269477.164], "Polyamide": [17260.436, 1340291.467, 11642.758, 837787.292], "Polycarbonate": [5343.278, 528511.13, 40669.297, 2476115.518], "Propylene": [0.0, 0.0, 0.0, 0.0], "RigidPVC": [853.36, 27945.213, 1582.535, 93422.566], "SAN Copolymer": [1346.831, 76005.107, 2056.9, 102356.968], "SAP": [1073.885, 59797.697, 1106.239, 39921.691], "SBR & S-SBR": [20007.539, 1204556.135, 11648.933, 826384.142], "SBR Latex": [1387.927, 113449.018, 0.002, 0.061], "Styrene": [2.963, 349.573, 3.601, 144.031], "Toluene": [1.453, 385.765, 14075.983, 396896.518], "VCM": [0.0, 0.0, 11999.391, 176355.224], "AN": [17896.459, 589967.221, 0.0, 0.0], "BUTENE": [0.0, 0.0, 0.0, 0.0], "Cumene": [0.0, 1.578, 0.0, 0.0], "Phthalic anhydride": [2910.648, 78041.25, 0.0, 0.0]}, "2026-04": {"ABS Copolymer": [12797.938, 785638.849, 5410.262, 270674.39], "ACRYLIC ACID": [2311.678, 90213.635, 0.033, 4.24], "BR": [10984.578, 692603.443, 4544.356, 346414.119], "Benzene": [0.0, 0.688, 35153.04, 1114478.736], "Bisphenol A": [9434.923, 467175.964, 7264.0, 335852.868], "Butadiene": [2006.279, 122742.72, 0.0, 0.0], "Caprolactam": [1732.027, 82957.787, 1.0, 55.089], "Cyclohexane": [37.677, 2908.232, 3519.161, 121170.086], "EO": [52.495, 4177.531, 16.124, 2202.216], "EPS": [8322.165, 456504.353, 24.258, 1680.314], "ETHYLENE": [4351.382, 206376.705, 0.0, 0.0], "EVA": [9051.005, 420043.138, 6327.82, 353238.603], "Epoxide resin": [3857.411, 700296.204, 5324.125, 553558.73], "FlexiblePVC": [6208.454, 295684.804, 1958.625, 112417.637], "HDPE": [27611.754, 1274022.821, 66381.47, 3432446.854], "LDPE": [17074.681, 877872.073, 15537.409, 795298.422], "LLDPE": [28866.277, 1215394.517, 72769.925, 3880738.02], "MAA": [264.004, 14712.929, 300.85, 17980.314], "MEG": [7313.462, 324799.51, 1934.684, 59300.182], "METHANOL": [46737.881, 799567.776, 12.818, 1072.692], "MX": [133.188, 8437.774, 3561.333, 147074.498], "NBR Latex": [15903.736, 496005.517, 15066.18, 710440.049], "O-xylene": [0.0, 1.77, 0.0, 0.194], "Other-PP": [1224.19, 110572.609, 1737.982, 144439.677], "Others PE": [6938.543, 391370.626, 5966.579, 209194.552], "PBS": [0.001, 0.613, 285.075, 50960.767], "PET Bottle": [20661.351, 708370.793, 33453.6, 1291379.681], "PET Other": [7298.995, 326525.792, 9656.205, 316973.989], "PLA": [390.664, 33843.331, 5603.0, 354805.693], "PMMA": [1032.849, 80737.433, 940.038, 62758.293], "PO": [3164.75, 101124.053, 627.0, 27922.617], "PP": [53035.664, 2227479.773, 38991.087, 1785658.095], "PP-COPO": [11101.284, 579917.069, 25513.108, 1554566.727], "PS": [12684.078, 797682.083, 9004.419, 419631.959], "PTA": [0.0, 0.0, 39570.295, 1140157.744], "PU": [4372.103, 429521.225, 1080.99, 117534.542], "PVC": [36539.641, 941753.924, 40507.547, 1168419.999], "PX": [0.005, 1.578, 48313.864, 1516399.615], "Phenol": [0.457, 277.703, 916.782, 33181.03], "Phenolic resin": [3559.419, 277126.184, 206.125, 36550.85], "Phthalic anhydride": [2154.143, 71734.135, 1.743, 6.09], "Polyacetal (POM)": [1438.139, 128255.999, 6282.051, 312677.744], "Polyamide": [15878.582, 1361176.051, 9072.525, 783968.118], "Polycarbonate": [5906.454, 619420.221, 36241.568, 2345059.362], "Propylene": [10737.149, 452680.128, 0.0, 0.0], "RigidPVC": [1136.788, 41108.957, 1217.026, 72479.125], "SAN Copolymer": [1661.04, 94510.152, 3171.456, 200157.986], "SAP": [950.507, 59280.424, 1149.591, 64109.928], "SBR & S-SBR": [18751.188, 1212749.815, 11693.332, 1040395.325], "SBR Latex": [1346.665, 63243.079, 26.965, 1252.707], "Styrene": [2.629, 352.735, 54.56, 3251.503], "Toluene": [9.887, 1695.858, 5318.491, 202398.51], "VCM": [0.0, 0.0, 2.598, 689.625], "AN": [5111.766, 249998.563, 0.0, 0.0], "BUTENE": [3450.391, 124834.249, 0.0, 0.0], "Cumene": [0.002, 6.871, 0.0, 0.0]}, "2026-05": {"ABS Copolymer": [13387.108, 956231.46, 7100.659, 387835.41], "ACRYLIC ACID": [2095.812, 93516.794, 0.004, 0.045], "BR": [11882.198, 930098.396, 3859.84, 418998.279], "Benzene": [0.705, 79.78, 40619.675, 1478050.703], "Bisphenol A": [8652.2, 444717.228, 7002.0, 346435.671], "Butadiene": [7083.043, 562978.683, 0.0, 0.0], "Caprolactam": [1704.105, 103754.667, 0.0, 0.0], "Cyclohexane": [41.432, 4183.767, 17.037, 957.802], "EO": [118.149, 9923.768, 0.124, 301.362], "EPS": [4073.683, 259719.679, 66.25, 2536.05], "ETHYLENE": [16436.25, 796685.312, 0.0, 0.0], "EVA": [11423.44, 601507.334, 1784.132, 108659.912], "Epoxide resin": [3355.829, 632102.013, 5704.583, 673592.688], "FlexiblePVC": [4426.463, 215842.94, 1952.615, 102076.17], "HDPE": [27176.143, 1306372.073, 86511.588, 4796396.964], "LDPE": [17038.523, 877532.751, 16159.388, 957485.161], "LLDPE": [23331.425, 1140116.57, 71763.797, 4247953.002], "MAA": [238.0, 17832.804, 494.19, 33793.672], "MEG": [14997.836, 276690.666, 807.312, 29200.139], "METHANOL": [55261.694, 913178.982, 35.033, 3640.833], "MX": [257.704, 14822.382, 7732.883, 311077.289], "NBR Latex": [13274.398, 625247.678, 16589.98, 874962.525], "O-xylene": [0.001, 3.748, 2006.614, 49343.567], "Other-PP": [1489.992, 152129.022, 1330.611, 129326.378], "Others PE": [5687.568, 329544.066, 5663.312, 195214.457], "PBS": [73.531, 8057.712, 111.3, 19112.975], "PET Bottle": [20868.3, 801055.526, 35643.705, 1500815.433], "PET Other": [6340.21, 288413.513, 13882.687, 502167.9], "PLA": [801.375, 68457.005, 8409.043, 519319.645], "PMMA": [806.255, 82630.683, 1315.591, 76473.646], "PO": [0.363, 228.726, 21644.771, 896017.982], "PP": [52835.794, 2440716.841, 34758.405, 1821751.141], "PP-COPO": [13969.938, 812596.528, 29219.04, 1735420.773], "PS": [12020.584, 801848.869, 7362.742, 379512.575], "PTA": [0.3, 28.298, 27242.92, 822492.025], "PU": [2864.131, 356697.008, 1054.03, 127473.983], "PVC": [18551.423, 597182.097, 34929.681, 1005475.734], "PX": [0.008, 2.454, 45799.757, 1638578.701], "Phenol": [0.063, 36.459, 18834.695, 486090.334], "Phenolic resin": [3747.934, 321853.911, 293.206, 49815.027], "Phthalic anhydride": [2321.203, 94585.118, 0.412, 1.299], "Polyacetal (POM)": [2093.635, 193784.298, 5794.805, 319984.683], "Polyamide": [15394.172, 1393425.424, 7319.585, 647000.625], "Polycarbonate": [4224.201, 422649.011, 33497.515, 2272692.943], "Propylene": [11865.224, 725857.807, 0.0, 0.0], "RigidPVC": [362.835, 13289.374, 1515.779, 68273.78], "SAN Copolymer": [2182.707, 140888.011, 3266.294, 180061.255], "SAP": [1041.005, 53267.632, 1863.883, 104897.069], "SBR & S-SBR": [15334.647, 1184962.372, 9360.08, 985065.803], "SBR Latex": [1291.628, 75201.509, 8.608, 658.315], "Styrene": [623.62, 30736.543, 2001.375, 99048.529], "Toluene": [106.161, 5215.638, 17281.367, 730345.115], "VCM": [0.0, 0.0, 1.016, 239.635], "AN": [8889.898, 552506.659, 0.0, 0.0], "BUTENE": [3231.534, 152143.599, 0.0, 0.0], "Cumene": [0.0, 0.0, 0.0, 0.0]}, "2026-06": {"ABS Copolymer": [13354.406, 998745.694, 4893.905, 262335.627], "ACRYLIC ACID": [2819.801, 121491.967, 0.002, 0.016], "BR": [13467.624, 1025377.583, 3385.714, 367464.658], "BUTENE": [7128.179, 331169.831, 0.008, 0.22], "Benzene": [0.006, 10.252, 34853.389, 1307541.194], "Bisphenol A": [7242.809, 360427.709, 9272.001, 432420.251], "Butadiene": [11330.168, 668101.481, 3985.958, 213719.206], "Caprolactam": [1862.425, 112849.59, 0.0, 0.0], "Cyclohexane": [0.079, 156.935, 7244.419, 265003.707], "EO": [53.75, 5019.875, 0.186, 458.799], "EPS": [4294.368, 250360.529, 111.026, 4967.227], "ETHYLENE": [20789.716, 856264.742, 0.336, 2472.58], "EVA": [2843.041, 156546.754, 1147.12, 64373.629], "Epoxide resin": [2927.661, 715556.42, 5168.935, 638336.4], "FlexiblePVC": [4284.697, 200938.26, 2433.477, 102049.356], "HDPE": [21424.753, 1058958.976, 93153.731, 4772579.572], "LDPE": [15947.771, 915265.607, 18852.365, 979197.38], "LLDPE": [23441.798, 1207526.986, 71165.678, 3879405.082], "MAA": [198.023, 14439.147, 2775.721, 147772.734], "MEG": [37417.333, 858908.178, 333.629, 11395.861], "METHANOL": [74426.053, 1367175.613, 15.637, 1400.985], "MX": [193.311, 8791.673, 6650.45, 256756.882], "NBR Latex": [16840.048, 991185.372, 12425.76, 520050.735], "O-xylene": [0.006, 11.958, 0.0, 0.0], "Other-PP": [1281.062, 146878.361, 1424.671, 140283.666], "Others PE": [4865.943, 296671.189, 5256.476, 173125.162], "PBS": [69.25, 6922.29, 349.656, 48378.959], "PET Bottle": [17208.596, 668422.402, 39471.505, 1622570.454], "PET Other": [7773.952, 342154.862, 14430.616, 538133.348], "PLA": [1461.304, 100932.46, 7080.051, 443403.793], "PMMA": [726.084, 82137.688, 1130.12, 81456.366], "PO": [0.299, 485.478, 26663.734, 1059338.82], "PP": [33794.864, 1701446.296, 46771.191, 2252514.019], "PP-COPO": [13764.383, 825181.04, 34953.446, 1969570.777], "PS": [12137.584, 854017.295, 9285.698, 442323.088], "PTA": [93.707, 1481.399, 58778.09, 1704836.486], "PU": [4753.213, 525419.346, 989.749, 124502.256], "PVC": [9595.252, 314994.232, 51236.92, 1347147.336], "PX": [0.0, 0.0, 47562.148, 1874190.749], "Phenol": [6040.447, 161969.915, 17995.537, 594867.178], "Phenolic resin": [2961.88, 295582.787, 292.329, 44389.221], "Phthalic anhydride": [1653.661, 68903.57, 0.0, 0.0], "Polyacetal (POM)": [2229.603, 196037.186, 5653.216, 323413.647], "Polyamide": [14823.361, 1532723.543, 8501.085, 748343.111], "Polycarbonate": [4411.369, 502793.045, 30197.32, 2259878.02], "Propylene": [9217.408, 400256.354, 0.0, 0.0], "RigidPVC": [866.74, 36106.461, 948.525, 62996.463], "SAN Copolymer": [1938.402, 127321.444, 1401.23, 86002.089], "SAP": [775.213, 55108.312, 477.583, 27023.716], "SBR & S-SBR": [19417.298, 1566169.879, 9996.637, 950057.958], "SBR Latex": [1474.219, 80085.499, 20.086, 1582.92], "Styrene": [4004.406, 181762.394, 0.0, 0.0], "Toluene": [3.293, 666.564, 14237.007, 592309.275], "VCM": [0.0, 0.0, 3000.757, 84665.646], "AN": [15460.692, 876306.312, 0.0, 0.0], "Cumene": [0.002, 2.615, 0.0, 0.0]}, "2026-07": {"ABS Copolymer": [13313.271, 932321.891, 7051.591, 346727.717], "ACRYLIC ACID": [1487.972, 56226.06, 0.0, 0.01], "BR": [15682.275, 1191945.909, 4236.54, 408707.707], "BUTENE": [988.882, 32306.677, 0.0, 0.0], "Benzene": [0.237, 42.823, 37735.81, 1323499.419], "Bisphenol A": [5001.7, 226256.41, 6882.0, 295302.544], "Butadiene": [1910.838, 103521.184, 0.0, 0.0], "Caprolactam": [2342.345, 131048.401, 1.005, 53.208], "Cyclohexane": [0.437, 104.052, 3930.631, 127560.236], "EO": [53.594, 4666.949, 0.248, 613.204], "EPS": [2588.65, 154965.439, 5.0, 537.518], "ETHYLENE": [23451.161, 694478.394, 0.0, 0.0], "EVA": [3306.897, 186537.071, 5589.68, 237425.061], "Epoxide resin": [2352.335, 586729.061, 4219.57, 506095.62], "FlexiblePVC": [3675.834, 187487.021, 2103.237, 108260.445], "HDPE": [20195.948, 1019242.467, 91259.825, 3942410.128], "LDPE": [12795.306, 748188.749, 23713.907, 1042144.892], "LLDPE": [20845.188, 1021427.23, 84626.465, 3846712.941], "MAA": [204.0, 14712.084, 1733.57, 88507.712], "MEG": [4541.308, 113380.242, 1740.362, 45994.001], "METHANOL": [50064.215, 803635.119, 25.62, 1820.548], "MX": [77.243, 4671.496, 10047.966, 360459.635], "NBR Latex": [18920.962, 896721.994, 13783.22, 443668.27], "O-xylene": [0.008, 50.935, 3147.382, 126857.998], "Other-PP": [1324.09, 127628.815, 1262.773, 113376.284], "Others PE": [4444.386, 305586.852, 5081.489, 191058.531], "PBS": [9.0, 2218.583, 173.95, 23764.509], "PET Bottle": [4940.043, 196384.395, 43287.74, 1620429.523], "PET Other": [4529.043, 206179.185, 15617.187, 504611.872], "PLA": [413.454, 36599.603, 6477.135, 407402.841], "PMMA": [917.497, 82163.259, 783.502, 55343.549], "PO": [18.149, 1329.646, 6300.813, 345530.43], "PP": [29625.1, 1410027.118, 59792.493, 2543334.247], "PP-COPO": [12439.672, 761094.204, 35811.653, 1843352.702], "PS": [13175.927, 896225.85, 6654.19, 288579.435], "PTA": [52.933, 615.764, 75743.02, 2011086.275], "PU": [3878.999, 472704.354, 898.823, 113763.606], "PVC": [9371.873, 280042.211, 71485.399, 1702060.517], "PX": [0.0, 0.0, 0.0, 0.0], "Phenol": [6308.796, 258100.618, 15549.785, 632774.56], "Phenolic resin": [3001.632, 255050.972, 313.81, 55208.497], "Phthalic anhydride": [1620.227, 67667.35, 0.0, 0.0], "Polyacetal (POM)": [1453.631, 153880.532, 6184.968, 346829.207], "Polyamide": [18156.382, 1745794.325, 7461.192, 675101.52], "Polycarbonate": [5774.707, 608904.649, 28797.022, 2237597.202], "Propylene": [4633.916, 138644.98, 4655.96, 155986.169], "RigidPVC": [363.586, 13850.34, 1364.956, 60955.964], "SAN Copolymer": [1783.062, 124695.197, 1087.856, 61686.805], "SAP": [606.212, 47741.172, 1101.018, 51944.937], "SBR & S-SBR": [15125.329, 1218871.46, 11005.486, 989352.148], "SBR Latex": [1114.389, 82694.949, 4.587, 485.655], "Styrene": [2091.802, 103799.118, 4.602, 356.998], "Toluene": [29.982, 2095.458, 11759.008, 464731.741], "VCM": [0.0, 0.0, 1.226, 315.198], "AN": [10502.82, 541281.874, 0.0, 0.0], "Cumene": [0.0, 0.0, 0.0, 0.0]}, "2026-08": {"ABS Copolymer": [9444.676, 636106.866, 7124.158, 342150.664], "ACRYLIC ACID": [2254.58, 81300.137, 0.0, 0.0], "BR": [11039.688, 809298.121, 2702.635, 249047.44], "BUTENE": [395.834, 14116.864, 0.0, 0.0], "Benzene": [0.002, 3.32, 6201.854, 205319.168], "Bisphenol A": [8401.701, 370743.403, 7314.401, 296333.258], "Butadiene": [8737.79, 366316.426, 0.0, 0.0], "Caprolactam": [2550.06, 136151.081, 0.0, 0.0], "Cyclohexane": [119.128, 5280.344, 33.648, 1793.952], "EO": [37.84, 15190.553, 0.0, 0.0], "EPS": [4347.773, 236428.979, 48.261, 2608.799], "ETHYLENE": [7902.735, 282923.269, 0.0, 0.0], "EVA": [5574.749, 264613.063, 11342.765, 494603.769], "Epoxide resin": [2980.574, 690669.308, 3726.515, 454246.468], "FlexiblePVC": [3023.522, 171298.219, 2054.351, 117435.721], "HDPE": [14605.365, 705842.427, 69077.261, 2811213.329], "LDPE": [8929.171, 507530.459, 25004.692, 1083210.371], "LLDPE": [16558.261, 783873.136, 79991.285, 3714467.205], "MAA": [110.659, 6630.242, 4197.222, 203095.782], "MEG": [4759.69, 107632.917, 10063.65, 191627.204], "METHANOL": [38512.931, 574359.514, 24.863, 2473.841], "MX": [72.71, 4089.77, 15932.259, 536514.943], "NBR Latex": [17957.18, 708920.757, 13411.545, 404453.416], "O-xylene": [0.001, 17.481, 0.0, 0.0], "Other-PP": [1362.701, 142256.475, 1233.099, 125433.35], "Others PE": [3349.564, 231257.103, 3339.599, 145315.098], "PBS": [1.001, 366.978, 65.0, 9225.363], "PET Bottle": [5166.741, 180680.85, 30754.068, 1084116.294], "PET Other": [4761.211, 227861.292, 13389.817, 442301.804], "PLA": [861.118, 62188.748, 6799.185, 436057.032], "PMMA": [632.144, 70772.897, 909.274, 60699.817], "PO": [0.002, 9.32, 29066.782, 1417379.938], "PP": [30127.17, 1385342.917, 53283.746, 2250617.658], "PP-COPO": [10224.66, 592436.249, 30404.866, 1501870.462], "PS": [11272.559, 764742.9, 9764.156, 450856.76], "PTA": [1008.002, 27850.176, 58579.484, 1577985.774], "PU": [3751.208, 458746.683, 1092.602, 127587.902], "PVC": [9636.634, 317284.489, 64544.573, 1569513.285], "PX": [0.0, 1.875, 6204.089, 251670.421], "Phenol": [41.727, 1701.801, 21100.21, 800362.844], "Phenolic resin": [3002.248, 283586.586, 296.038, 51534.886], "Phthalic anhydride": [2011.221, 78862.524, 0.0, 0.0], "Polyacetal (POM)": [1911.44, 204498.514, 6333.443, 353391.197], "Polyamide": [13323.498, 1334002.871, 7106.886, 697850.78], "Polycarbonate": [4874.066, 557239.229, 31887.28, 2594447.857], "Propylene": [19574.912, 822708.971, 8492.119, 271924.961], "RigidPVC": [1000.651, 40192.604, 1986.65, 84297.634], "SAN Copolymer": [1674.592, 114706.861, 1655.198, 101735.313], "SAP": [540.886, 38002.555, 1072.78, 53165.39], "SBR & S-SBR": [14142.403, 1154141.347, 10579.166, 896809.335], "SBR Latex": [951.425, 47875.885, 24.4, 926.294], "Styrene": [1918.164, 80485.346, 8.36, 456.874], "Toluene": [1.075, 293.149, 10787.51, 377455.668], "VCM": [0.0, 0.0, 5999.626, 112913.9], "AN": [7474.41, 407205.597, 0.0, 0.0], "Cumene": [0.0, 0.0, 0.0, 0.0]}, "2026-09": {"ABS Copolymer": [12387.943, 791773.463, 6518.582, 319049.227], "ACRYLIC ACID": [2455.4, 90438.632, 0.0, 0.0], "BR": [12157.152, 840618.912, 3182.76, 289726.17], "BUTENE": [4398.538, 173345.311, 0.0, 0.0], "Benzene": [0.001, 7.248, 11410.349, 358673.71], "Bisphenol A": [7710.4, 327440.437, 7864.6, 322461.422], "Butadiene": [8053.784, 380131.16, 8070.007, 350150.807], "Caprolactam": [2688.0, 150013.176, 503.825, 27223.144], "Cyclohexane": [24.894, 3156.448, 1596.634, 45854.893], "EO": [62.371, 6400.906, 31.77, 4214.622], "EPS": [4165.857, 228135.737, 76.202, 3573.725], "ETHYLENE": [6830.898, 247908.982, 0.0, 0.0], "EVA": [13314.05, 608187.695, 4540.789, 210329.741], "Epoxide resin": [3315.035, 700267.539, 3006.415, 369115.275], "FlexiblePVC": [2998.296, 158034.803, 1997.83, 123541.531], "HDPE": [14560.349, 667257.905, 64111.397, 2684772.842], "LDPE": [12773.89, 693044.681, 16576.927, 770828.564], "LLDPE": [17309.701, 766418.136, 79643.145, 3839304.494], "MAA": [112.206, 6937.29, 2171.71, 104071.864], "MEG": [5230.752, 124804.577, 1239.152, 33974.393], "METHANOL": [43005.105, 706239.707, 25.367, 2188.934], "MX": [2.21, 582.286, 10117.885, 381349.789], "NBR Latex": [19145.542, 646706.501, 10925.295, 342305.801], "O-xylene": [0.003, 8.917, 0.0, 0.0], "Other-PP": [987.851, 113943.383, 1341.537, 113113.214], "Others PE": [3450.597, 236850.033, 4068.59, 135632.78], "PBS": [20.291, 1372.117, 44.0, 6358.553], "PET Bottle": [9946.905, 343262.549, 26552.295, 937627.519], "PET Other": [4332.185, 211114.601, 16442.773, 552979.713], "PLA": [511.668, 46206.362, 5701.058, 359387.417], "PMMA": [914.406, 78695.831, 944.081, 53484.099], "PO": [17.8, 958.979, 8975.568, 453244.035], "PP": [41874.31, 1833961.172, 48172.871, 2048774.389], "PP-COPO": [12078.928, 690070.844, 32423.248, 1581837.501], "PS": [15879.968, 891154.67, 8846.63, 410547.48], "PTA": [0.042, 13.518, 62402.3, 1745486.004], "PU": [3762.802, 396911.395, 1056.19, 122472.537], "PVC": [6251.426, 210523.04, 61446.612, 1557333.392], "PX": [9724.158, 367888.038, 6661.057, 304461.062], "Phenol": [3123.13, 114601.283, 13514.411, 483190.856], "Phenolic resin": [3107.592, 271757.966, 246.381, 43175.292], "Phthalic anhydride": [1671.122, 67687.571, 0.0, 0.0], "Polyacetal (POM)": [1577.387, 149382.79, 6413.473, 349504.823], "Polyamide": [16686.6, 1601134.391, 9454.435, 854958.797], "Polycarbonate": [5996.068, 684827.483, 36426.258, 2899513.73], "Propylene": [6146.966, 232288.589, 2355.852, 88836.32], "RigidPVC": [337.537, 15381.287, 3029.699, 153262.914], "SAN Copolymer": [1507.055, 98269.155, 1890.125, 114570.008], "SAP": [485.549, 27915.299, 2108.127, 92616.974], "SBR & S-SBR": [18857.785, 1413699.204, 10298.76, 873860.803], "SBR Latex": [1071.874, 76665.759, 35.122, 2492.034], "Styrene": [862.99, 34713.066, 5824.504, 183871.335], "Toluene": [0.546, 73.005, 16028.276, 591304.379], "VCM": [0.0, 0.0, 8999.239, 170451.167], "AN": [15486.503, 765464.058, 0.0, 0.0], "Cumene": [0.0, 0.0, 0.0, 0.0]}, "2026-10": {"ABS Copolymer": [10940.55, 729990.261, 5633.678, 254086.887], "ACRYLIC ACID": [2569.279, 98027.041, 0.0, 0.0], "BR": [13498.075, 989210.862, 3044.265, 251009.882], "BUTENE": [4618.075, 185733.138, 0.0, 0.0], "Benzene": [0.006, 5.727, 67715.528, 2630063.263], "Bisphenol A": [2576.601, 114210.161, 8703.0, 387429.76], "Butadiene": [0.0, 0.0, 2023.63, 89335.444], "Caprolactam": [2812.6, 167982.391, 0.0, 0.0], "Cyclohexane": [43.513, 2813.214, 34.044, 1989.327], "EO": [47.11, 4127.777, 0.0, 0.0], "EPS": [4244.372, 255730.186, 0.01, 4.062], "ETHYLENE": [13675.452, 528018.658, 0.0, 0.0], "EVA": [11314.969, 555369.261, 4883.291, 250104.848], "Epoxide resin": [3371.841, 774053.276, 3498.376, 458362.445], "FlexiblePVC": [3283.182, 181607.743, 1961.07, 114929.049], "HDPE": [15678.636, 721977.012, 65635.93, 2987345.635], "LDPE": [19925.898, 1016916.305, 19100.892, 938624.816], "LLDPE": [22059.696, 1004843.618, 81130.926, 4040274.951], "MAA": [54.407, 3389.563, 4383.271, 217132.803], "MEG": [10637.772, 280765.157, 6735.78, 165567.188], "METHANOL": [63885.054, 1117313.03, 27.748, 2729.463], "MX": [113.579, 7759.089, 8254.822, 374754.9], "NBR Latex": [20191.397, 712072.592, 16522.275, 576052.795], "O-xylene": [0.0, 0.0, 0.0, 0.0], "Other-PP": [1122.203, 127125.283, 1270.225, 126092.057], "Others PE": [5452.379, 338099.447, 4637.655, 170014.491], "PBS": [17.08, 2274.647, 261.776, 5403.869], "PET Bottle": [7844.286, 282991.957, 31336.507, 1208333.508], "PET Other": [4556.816, 216427.105, 15205.033, 534461.035], "PLA": [119.225, 13136.858, 6579.771, 422262.243], "PMMA": [693.353, 76764.543, 842.303, 51965.702], "PO": [18.413, 1627.05, 11694.615, 582441.228], "PP": [41943.535, 1981858.079, 53153.058, 2447136.407], "PP-COPO": [13478.454, 743299.228, 29205.036, 1493239.834], "PS": [12763.95, 816338.516, 12983.583, 602822.09], "PTA": [0.105, 25.523, 76793.94, 2375103.201], "PU": [3199.649, 382608.048, 1262.8, 125450.293], "PVC": [9287.873, 281856.687, 60552.497, 1624413.985], "PX": [0.002, 28.203, 22115.434, 924879.567], "Phenol": [3110.289, 106423.958, 20998.006, 655528.302], "Phenolic resin": [3442.618, 294585.735, 290.69, 55026.144], "Phthalic anhydride": [2206.97, 90806.726, 0.0, 0.0], "Polyacetal (POM)": [1585.23, 159471.138, 6345.744, 351453.721], "Polyamide": [16104.468, 1558977.18, 8076.717, 811271.761], "Polycarbonate": [4280.624, 483914.872, 27601.97, 2230283.004], "Propylene": [4605.818, 198446.41, 9539.91, 377534.035], "RigidPVC": [1967.989, 76734.206, 1184.564, 59257.831], "SAN Copolymer": [1801.128, 114239.222, 1951.377, 119042.668], "SAP": [707.48, 48204.137, 1646.953, 72080.939], "SBR & S-SBR": [17931.988, 1372976.728, 11803.502, 963467.835], "SBR Latex": [864.008, 60619.088, 64.99, 6407.772], "Styrene": [1.535, 219.028, 22.84, 1705.612], "Toluene": [1.605, 335.62, 15567.662, 649323.63], "VCM": [0.0, 0.0, 14998.357, 302902.2], "AN": [8991.278, 456545.737, 0.0, 0.0], "Cumene": [0.001, 32.668, 0.0, 0.0]}}};
+const MONTH_FULL = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTH_SHORT = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-const SCALE_IMP = [0.91, 0.86, 0.96, 0.93, 0.98, 0.95, 1.02, 0.99, 0.97, 1.00];
-const SCALE_EXP = [0.89, 0.84, 0.97, 0.92, 0.95, 1.01, 0.98, 1.03, 0.99, 1.00];
+let currentMode = "monthly";
+let renderedRows = [];
+let currentPeriodTitle = "";
 
-const OCT_POLYMER_BASE = {
-  "LDPE & LLDPE": { impT: 39982.5, impB: 1945200, expT: 98420.0, expB: 4325100 },
-  "HDPE":         { impT: 15678.6, impB: 742100,  expT: 68910.4, expB: 2890400 },
-  "PP":           { impT: 55422.0, impB: 2645800, expT: 92450.8, expB: 4112300 },
-  "PS & EPS":     { impT: 17008.3, impB: 912400,  expT: 14820.5, expB: 765200  },
-  "ABS & SAN":    { impT: 10450.2, impB: 685300,  expT: 11240.0, expB: 698400  },
-  "PVC":          { impT: 16210.5, impB: 612800,  expT: 34890.2, expB: 1142500 },
-  "PET":          { impT: 15024.3, impB: 548900,  expT: 31450.6, expB: 1185600 }
-};
+function init() {
+  const selYear = document.getElementById("selYear");
+  PAYLOAD.years.forEach(y => {
+    const opt = document.createElement("option");
+    opt.value = y;
+    opt.textContent = `ปี ${y}`;
+    selYear.appendChild(opt);
+  });
+  selYear.value = PAYLOAD.latest_year;
 
-const TOP_IMP_PARTNERS_BASE = [
-  { name: "China", val: 80617.374 }, { name: "S.Korea", val: 17961.522 },
-  { name: "Saudi Arabia", val: 13146.610 }, { name: "Malaysia", val: 10241.881 },
-  { name: "USA", val: 8055.152 }, { name: "Singapore", val: 7520.576 },
-  { name: "Japan", val: 6910.738 }, { name: "UAE", val: 4482.875 },
-  { name: "Taiwan", val: 4466.461 }, { name: "Vietnam", val: 3593.867 },
-  { name: "Others", val: 12779.309 }
-];
-
-const TOP_EXP_PARTNERS_BASE = [
-  { name: "China", val: 88420.5 }, { name: "Indonesia", val: 58310.2 },
-  { name: "Vietnam", val: 49215.8 }, { name: "India", val: 41890.4 },
-  { name: "Japan", val: 28450.1 }, { name: "Malaysia", val: 24110.6 },
-  { name: "Australia", val: 17468.5 }, { name: "Philippines", val: 14920.3 },
-  { name: "Myanmar", val: 11240.8 }, { name: "USA", val: 7840.2 },
-  { name: "Others", val: 10315.1 }
-];
-
-const REGION_DATA_BASE = [
-  { macro: "Asia-Pacific", sub: "Southeast Asia", impShare: 0.135, expShare: 0.365 },
-  { macro: "Asia-Pacific", sub: "China", impShare: 0.475, expShare: 0.251 },
-  { macro: "Asia-Pacific", sub: "Indian Subcontinent", impShare: 0.008, expShare: 0.168 },
-  { macro: "Asia-Pacific", sub: "Northeast Asia (ex. China)", impShare: 0.175, expShare: 0.098 },
-  { macro: "Asia-Pacific", sub: "Oceania", impShare: 0.002, expShare: 0.052 },
-  { macro: "Middle East", sub: "GCC", impShare: 0.115, expShare: 0.015 },
-  { macro: "Europe", sub: "EU", impShare: 0.025, expShare: 0.014 },
-  { macro: "Europe", sub: "Europe (Non-EU)", impShare: 0.008, expShare: 0.012 },
-  { macro: "Americas", sub: "US", impShare: 0.048, expShare: 0.012 },
-  { macro: "Americas", sub: "Latin America & Caribbean", impShare: 0.006, expShare: 0.010 },
-  { macro: "Others", sub: "Africa & Others", impShare: 0.003, expShare: 0.003 }
-];
-
-const FOCUS_PRODUCTS_BASE = [
-  { cat: "C1 Chain", name: "Methanol", impT: 68420.5, impB: 842100, expT: 1240.2, expB: 18500 },
-  { cat: "Olefins", name: "Ethylene", impT: 12450.0, impB: 385200, expT: 24890.5, expB: 742100 },
-  { cat: "Olefins", name: "Propylene", impT: 4820.5, impB: 154200, expT: 38410.0, expB: 1185400 },
-  { cat: "Polyolefins", name: "Low-Density Polyethylene (LDPE)", impT: 17925.9, impB: 912400, expT: 32410.5, expB: 1512000 },
-  { cat: "Polyolefins", name: "Linear Low-Density Polyethylene (LLDPE)", impT: 22056.6, impB: 1032800, expT: 66009.5, expB: 2813100 },
-  { cat: "Polyolefins", name: "High-Density Polyethylene (HDPE)", impT: 15678.6, impB: 742100, expT: 68910.4, expB: 2890400 },
-  { cat: "Polyolefins", name: "Polypropylene (PP, Homopolymer)", impT: 34210.4, impB: 1584200, expT: 58120.3, expB: 2512400 },
-  { cat: "Polyolefins", name: "Polypropylene (PP, Copolymer)", impT: 21211.6, impB: 1061600, expT: 34330.5, expB: 1599900 },
-  { cat: "Vinyls", name: "Vinyl Chloride Monomer (VCM)", impT: 18450.0, impB: 492100, expT: 8420.0, expB: 221500 },
-  { cat: "Vinyls", name: "Polyvinyl Chloride (PVC)", impT: 16210.5, impB: 612800, expT: 34890.2, expB: 1142500 },
-  { cat: "Styrenics", name: "Styrene Monomer (SM)", impT: 28940.2, impB: 1084500, expT: 4120.5, expB: 154200 },
-  { cat: "Styrenics", name: "Polystyrene (GPPS, HIPS) & EPS", impT: 17008.3, impB: 912400, expT: 14820.5, expB: 765200 },
-  { cat: "Styrenics", name: "ABS & SAN Copolymers", impT: 10450.2, impB: 685300, expT: 11240.0, expB: 698400 },
-  { cat: "Aromatics", name: "Benzene (BZ)", impT: 9420.0, impB: 312400, expT: 42180.5, expB: 1384200 },
-  { cat: "Aromatics", name: "p-Xylene (PX)", impT: 45120.8, impB: 1492000, expT: 31240.0, expB: 1042500 },
-  { cat: "Polyesters", name: "Purified Terephthalic Acid (PTA)", impT: 14210.5, impB: 384200, expT: 52410.8, expB: 1412000 },
-  { cat: "Polyesters", name: "Polyethylene Terephthalate (PET)", impT: 15024.3, impB: 548900, expT: 31450.6, expB: 1185600 }
-];
-
-let state = { timeframe: "monthly", periodIdx: 9, polymer: "ALL", unit: "tons" };
-
-function populatePeriodOptions() {
-  const sel = document.getElementById("periodSelect");
-  sel.innerHTML = "";
-  if (state.timeframe === "monthly") {
-    MONTHS.forEach((m, idx) => {
-      const opt = document.createElement("option");
-      opt.value = idx; opt.textContent = `${m} 2026`;
-      sel.appendChild(opt);
+  document.querySelectorAll("#modeGroup .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#modeGroup .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentMode = btn.dataset.mode;
+      populateSubPeriod();
+      renderReport();
     });
-    if (state.periodIdx > 9) state.periodIdx = 9;
-    sel.value = state.periodIdx;
-  } else if (state.timeframe === "quarterly") {
-    [
-      { val: 0, label: "Q1 2026 (Jan – Mar)" },
-      { val: 1, label: "Q2 2026 (Apr – Jun)" },
-      { val: 2, label: "Q3 2026 (Jul – Sep)" },
-      { val: 3, label: "Q4 2026 (Oct YTD)" }
-    ].forEach(q => {
+  });
+
+  selYear.addEventListener("change", () => {
+    populateSubPeriod();
+    renderReport();
+  });
+
+  document.getElementById("selSubPeriod").addEventListener("change", renderReport);
+
+  populateSubPeriod();
+  renderReport();
+}
+
+function populateSubPeriod() {
+  const yr = Number(document.getElementById("selYear").value);
+  const selSub = document.getElementById("selSubPeriod");
+  selSub.innerHTML = "";
+
+  const monthsInYear = PAYLOAD.ym_list.filter(x => x.y === yr).map(x => x.m);
+  const maxM = monthsInYear.length > 0 ? Math.max(...monthsInYear) : 12;
+
+  if (currentMode === "monthly") {
+    selSub.style.display = "inline-block";
+    monthsInYear.forEach(m => {
       const opt = document.createElement("option");
-      opt.value = q.val; opt.textContent = q.label;
-      sel.appendChild(opt);
+      opt.value = m;
+      opt.textContent = MONTH_FULL[m];
+      selSub.appendChild(opt);
     });
-    if (state.periodIdx > 3) state.periodIdx = 2;
-    sel.value = state.periodIdx;
+    selSub.value = maxM;
+  } else if (currentMode === "quarterly") {
+    selSub.style.display = "inline-block";
+    const quarters = [
+      { q: 1, label: "Q1 (January – March)", months: [1, 2, 3] },
+      { q: 2, label: "Q2 (April – June)", months: [4, 5, 6] },
+      { q: 3, label: "Q3 (July – September)", months: [7, 8, 9] },
+      { q: 4, label: "Q4 (October – December)", months: [10, 11, 12] }
+    ];
+    let lastAvailQ = 1;
+    quarters.forEach(item => {
+      const hasAny = item.months.some(m => monthsInYear.includes(m));
+      if (hasAny) {
+        const opt = document.createElement("option");
+        opt.value = item.q;
+        opt.textContent = item.label;
+        selSub.appendChild(opt);
+        lastAvailQ = item.q;
+      }
+    });
+    selSub.value = lastAvailQ;
+  } else if (currentMode === "ytd") {
+    selSub.style.display = "inline-block";
+    monthsInYear.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m;
+      opt.textContent = m === 1 ? "YTD January" : `YTD Jan – ${MONTH_SHORT[m]}`;
+      selSub.appendChild(opt);
+    });
+    selSub.value = maxM;
   } else {
-    [
-      { val: 9, label: "CY 2026 YTD (Jan – Oct 2026)" },
-      { val: 8, label: "9M 2026 (Jan – Sep 2026)" },
-      { val: 5, label: "1H 2026 (Jan – Jun 2026)" }
-    ].forEach(y => {
-      const opt = document.createElement("option");
-      opt.value = y.val; opt.textContent = y.label;
-      sel.appendChild(opt);
-    });
-    if (![9, 8, 5].includes(Number(state.periodIdx))) state.periodIdx = 9;
-    sel.value = state.periodIdx;
+    selSub.style.display = "none";
   }
 }
 
-function getActiveMonthIndices() {
-  const idx = Number(state.periodIdx);
-  if (state.timeframe === "monthly") return [idx];
-  if (state.timeframe === "quarterly") {
-    if (idx === 0) return [0, 1, 2];
-    if (idx === 1) return [3, 4, 5];
-    if (idx === 2) return [6, 7, 8];
-    return [9];
-  }
-  const arr = [];
-  for (let i = 0; i <= idx; i++) arr.push(i);
-  return arr;
-}
-
-function getPrevMonthIndices() {
-  const idx = Number(state.periodIdx);
-  if (state.timeframe === "monthly") return idx > 0 ? [idx - 1] : [0];
-  if (state.timeframe === "quarterly") {
-    if (idx === 1) return [0, 1, 2];
-    if (idx === 2) return [3, 4, 5];
-    if (idx === 3) return [6, 7, 8];
-    return [0, 1, 2];
-  }
-  return [0, 1, 2, 3, 4];
-}
-
-function sumScaled(monthIndices, isExport) {
-  const arr = isExport ? SCALE_EXP : SCALE_IMP;
-  return monthIndices.reduce((acc, m) => acc + arr[m], 0);
-}
-
-function fmt(num, dec = 1) {
-  return num.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec });
-}
-
-function starBadge(share) {
-  if (share < 0.005) return "-";
-  const pct = Math.round(share * 100);
-  if (share >= 0.30) return `${pct}% ★★★`;
-  if (share >= 0.10) return `${pct}% ★★`;
-  return `${pct}% ★`;
-}
-
-function renderDashboard() {
-  const activeMonths = getActiveMonthIndices();
-  const prevMonths = getPrevMonthIndices();
-  const impMult = sumScaled(activeMonths, false);
-  const expMult = sumScaled(activeMonths, true);
-  const prevImpMult = sumScaled(prevMonths, false);
-  const prevExpMult = sumScaled(prevMonths, true);
-
-  const selectedPolys = state.polymer === "ALL" ? POLYMERS : [state.polymer];
-  const isTons = state.unit === "tons";
-  const unitSuffix = isTons ? "Tons" : "THB '000";
-
-  const periodText = document.getElementById("periodSelect").selectedOptions[0]?.textContent || "";
-  const tfLabel = state.timeframe === "monthly" ? "Monthly" : state.timeframe === "quarterly" ? "Quarterly" : "Annually / YTD";
-  document.getElementById("periodBanner").textContent = `Active View: ${tfLabel} — ${periodText} • 7 Major Polymers & 56 Key Products`;
-
-  let impT = 0, impB = 0, expT = 0, expB = 0;
-  selectedPolys.forEach(p => {
-    impT += OCT_POLYMER_BASE[p].impT * impMult;
-    impB += OCT_POLYMER_BASE[p].impB * impMult;
-    expT += OCT_POLYMER_BASE[p].expT * expMult;
-    expB += OCT_POLYMER_BASE[p].expB * expMult;
+function sumPeriod(ymArray) {
+  const res = {};
+  PAYLOAD.products.forEach(p => { res[p.code] = [0, 0, 0, 0]; });
+  let hasData = false;
+  ymArray.forEach(ym => {
+    if (PAYLOAD.data[ym]) {
+      hasData = true;
+      PAYLOAD.products.forEach(p => {
+        const arr = PAYLOAD.data[ym][p.code];
+        if (arr) {
+          res[p.code][0] += arr[0];
+          res[p.code][1] += arr[1];
+          res[p.code][2] += arr[2];
+          res[p.code][3] += arr[3];
+        }
+      });
+    }
   });
+  return { hasData, map: res };
+}
 
-  const impMetric = isTons ? impT : impB;
-  const expMetric = isTons ? expT : expB;
-  const netMetric = expMetric - impMetric;
+function formatPubVal(val) {
+  if (val === 0 || val === null || val === undefined) return "-";
+  if (Math.abs(val) < 0.5) return "0";
+  return Math.round(val).toLocaleString("en-US");
+}
 
-  const impGrowth = ((impMult - prevImpMult) / prevImpMult) * 100;
-  const expGrowth = ((expMult - prevExpMult) / prevExpMult) * 100;
+function formatPubNet(expT, impT) {
+  if (expT === 0 && impT === 0) return "-";
+  const net = expT - impT;
+  if (Math.abs(net) < 0.5) return "0";
+  return Math.round(net).toLocaleString("en-US");
+}
 
-  document.getElementById("kpiImpLabel").textContent = `Total Import (CIF) — ${unitSuffix}`;
-  document.getElementById("kpiImpVal").textContent = fmt(impMetric, isTons ? 1 : 0);
-  document.getElementById("kpiImpSub").innerHTML = `
-    <span class="${impGrowth >= 0 ? 'badge-up' : 'badge-down'}">${impGrowth >= 0 ? '▲' : '▼'} ${Math.abs(impGrowth).toFixed(1)}% vs Prev Period</span>
-    <span>${isTons ? fmt(impB, 0) + " THB '000" : fmt(impT, 1) + " Tons"}</span>
-  `;
+function formatTrendPct(curVal, baseVal, baseHasData) {
+  if (!baseHasData || baseVal === 0 || curVal === 0) {
+    return { text: "N/A", cls: "trend-flat" };
+  }
+  const pct = (curVal - baseVal) / baseVal;
+  if (Math.abs(pct) > 5.0) {
+    return pct > 0
+      ? { text: ">500% ▲", cls: "trend-up" }
+      : { text: "< -500% ▼", cls: "trend-down" };
+  }
+  if (Math.abs(pct) < 0.05) {
+    return { text: "≈0%", cls: "trend-flat" };
+  }
+  const pctInt = Math.round(pct * 100);
+  if (pctInt > 0) {
+    return { text: `${pctInt}% ▲`, cls: "trend-up" };
+  }
+  return { text: `${pctInt}% ▼`, cls: "trend-down" };
+}
 
-  document.getElementById("kpiExpLabel").textContent = `Total Export (FOB) — ${unitSuffix}`;
-  document.getElementById("kpiExpVal").textContent = fmt(expMetric, isTons ? 1 : 0);
-  document.getElementById("kpiExpSub").innerHTML = `
-    <span class="${expGrowth >= 0 ? 'badge-up' : 'badge-down'}">${expGrowth >= 0 ? '▲' : '▼'} ${Math.abs(expGrowth).toFixed(1)}% vs Prev Period</span>
-    <span>${isTons ? fmt(expB, 0) + " THB '000" : fmt(expT, 1) + " Tons"}</span>
-  `;
+function renderReport() {
+  const yr = Number(document.getElementById("selYear").value);
+  const subVal = Number(document.getElementById("selSubPeriod").value || 1);
+  const availSet = new Set(PAYLOAD.ym_list.map(x => x.ym));
 
-  document.getElementById("kpiNetLabel").textContent = `Net Trade Balance — ${unitSuffix}`;
-  document.getElementById("kpiNetVal").textContent = (netMetric >= 0 ? "+" : "") + fmt(netMetric, isTons ? 1 : 0);
-  document.getElementById("kpiNetSub").innerHTML = `
-    <span class="badge-up">Net Exporter</span>
-    <span>Exp/Imp Ratio: ${(expMetric / impMetric).toFixed(2)}x</span>
-  `;
+  let curYMs = [], prevYMs = [], yoyYMs = [];
+  let prevColTitle = "Vol MoM (%)";
 
-  const avgImpPrice = impT > 0 ? (impB / impT) : 0;
-  const avgExpPrice = expT > 0 ? (expB / expT) : 0;
-  document.getElementById("kpiPriceVal").textContent = `${avgExpPrice.toFixed(2)} vs ${avgImpPrice.toFixed(2)}`;
-  document.getElementById("kpiPriceSub").textContent = `FOB Export vs CIF Import (THB / kg)`;
-
-  let xLabels = [], yImp = [], yExp = [], yNet = [];
-  let baseImpT = 0, baseImpB = 0, baseExpT = 0, baseExpB = 0;
-  selectedPolys.forEach(p => {
-    baseImpT += OCT_POLYMER_BASE[p].impT; baseImpB += OCT_POLYMER_BASE[p].impB;
-    baseExpT += OCT_POLYMER_BASE[p].expT; baseExpB += OCT_POLYMER_BASE[p].expB;
-  });
-  const baseImp = isTons ? baseImpT : baseImpB;
-  const baseExp = isTons ? baseExpT : baseExpB;
-
-  if (state.timeframe === "monthly") {
-    xLabels = MONTHS;
-    yImp = SCALE_IMP.map(s => baseImp * s);
-    yExp = SCALE_EXP.map(s => baseExp * s);
-    document.getElementById("trendChartTitle").textContent = "Monthly Import vs Export Trajectory (Jan – Oct 2026)";
-  } else if (state.timeframe === "quarterly") {
-    xLabels = ["Q1 (Jan–Mar)", "Q2 (Apr–Jun)", "Q3 (Jul–Sep)", "Q4 (Oct YTD)"];
-    const qSlices = [[0,1,2], [3,4,5], [6,7,8], [9]];
-    yImp = qSlices.map(sl => baseImp * sumScaled(sl, false));
-    yExp = qSlices.map(sl => baseExp * sumScaled(sl, true));
-    document.getElementById("trendChartTitle").textContent = "Quarterly Import vs Export Comparison (Q1 – Q4 2026)";
+  if (currentMode === "monthly") {
+    const m = subVal;
+    curYMs = [`${yr}-${String(m).padStart(2, "0")}`];
+    const pm = m === 1 ? 12 : m - 1;
+    const py = m === 1 ? yr - 1 : yr;
+    prevYMs = [`${py}-${String(pm).padStart(2, "0")}`];
+    yoyYMs = [`${yr - 1}-${String(m).padStart(2, "0")}`];
+    currentPeriodTitle = `${MONTH_FULL[m]} ${yr}`;
+    prevColTitle = "Vol MoM (%)";
+  } else if (currentMode === "quarterly") {
+    const q = subVal;
+    const qMonths = [(q - 1) * 3 + 1, (q - 1) * 3 + 2, (q - 1) * 3 + 3];
+    curYMs = qMonths.map(m => `${yr}-${String(m).padStart(2, "0")}`).filter(ym => availSet.has(ym));
+    const pq = q === 1 ? 4 : q - 1;
+    const py = q === 1 ? yr - 1 : yr;
+    const pqMonths = [(pq - 1) * 3 + 1, (pq - 1) * 3 + 2, (pq - 1) * 3 + 3];
+    prevYMs = pqMonths.map(m => `${py}-${String(m).padStart(2, "0")}`).filter(ym => availSet.has(ym));
+    yoyYMs = qMonths.map(m => `${yr - 1}-${String(m).padStart(2, "0")}`).filter(ym => availSet.has(ym));
+    const mStart = MONTH_SHORT[qMonths[0]];
+    const mEnd = MONTH_SHORT[qMonths[qMonths.length - 1]];
+    currentPeriodTitle = `Q${q} ${yr} (${mStart}–${mEnd})`;
+    prevColTitle = "Vol QoQ (%)";
+  } else if (currentMode === "ytd") {
+    const m = subVal;
+    for (let i = 1; i <= m; i++) {
+      const ym1 = `${yr}-${String(i).padStart(2, "0")}`;
+      if (availSet.has(ym1)) curYMs.push(ym1);
+      const ym0 = `${yr - 1}-${String(i).padStart(2, "0")}`;
+      if (availSet.has(ym0)) yoyYMs.push(ym0);
+    }
+    currentPeriodTitle = m === 1 ? `YTD Jan ${yr}` : `YTD Jan–${MONTH_SHORT[m]} ${yr}`;
+    prevColTitle = "Prev Period";
   } else {
-    xLabels = MONTHS.map(m => `YTD ${m}`);
-    let cumI = 0, cumE = 0;
-    yImp = SCALE_IMP.map(s => { cumI += baseImp * s; return cumI; });
-    yExp = SCALE_EXP.map(s => { cumE += baseExp * s; return cumE; });
-    document.getElementById("trendChartTitle").textContent = "Cumulative Year-to-Date (YTD) Progression (CY 2026)";
+    const monthsInYr = PAYLOAD.ym_list.filter(x => x.y === yr).map(x => x.m);
+    curYMs = monthsInYr.map(m => `${yr}-${String(m).padStart(2, "0")}`);
+    yoyYMs = monthsInYr.map(m => `${yr - 1}-${String(m).padStart(2, "0")}`).filter(ym => availSet.has(ym));
+    const maxM = monthsInYr.length > 0 ? Math.max(...monthsInYr) : 12;
+    currentPeriodTitle = maxM === 12 ? `Full Year ${yr}` : `Annual ${yr} (Jan–${MONTH_SHORT[maxM]})`;
+    prevColTitle = "Prev Year";
   }
-  yNet = yExp.map((e, i) => e - yImp[i]);
 
-  Plotly.newPlot("chartTrend", [
-    { x: xLabels, y: yImp, name: "Import (CIF)", type: "bar", marker: { color: "#1F2A6B" } },
-    { x: xLabels, y: yExp, name: "Export (FOB)", type: "bar", marker: { color: "#D95338" } },
-    { x: xLabels, y: yNet, name: "Net Balance", type: "scatter", mode: "lines+markers", line: { color: "#4BAE4F", width: 3 }, marker: { size: 7 } }
-  ], {
-    barmode: "group", margin: { t: 20, r: 20, b: 40, l: 65 },
-    legend: { orientation: "h", y: 1.12 }, yaxis: { title: unitSuffix, gridcolor: "#EDF2F7" },
-    paper_bgcolor: "transparent", plot_bgcolor: "transparent"
-  }, { responsive: true, displayModeBar: false });
+  document.getElementById("pubTableTitle").textContent = `Key Petrochemical Trade Summary (${currentPeriodTitle})`;
+  document.getElementById("pubIssueDate").textContent = currentPeriodTitle;
+  document.getElementById("hdrImpPrev").textContent = prevColTitle;
+  document.getElementById("hdrExpPrev").textContent = prevColTitle;
 
-  const pImpVals = POLYMERS.map(p => (isTons ? OCT_POLYMER_BASE[p].impT : OCT_POLYMER_BASE[p].impB) * impMult);
-  const pExpVals = POLYMERS.map(p => (isTons ? OCT_POLYMER_BASE[p].expT : OCT_POLYMER_BASE[p].expB) * expMult);
+  const curData = sumPeriod(curYMs);
+  const prevData = (currentMode === "monthly" || currentMode === "quarterly") ? sumPeriod(prevYMs) : { hasData: false, map: {} };
+  const yoyData = sumPeriod(yoyYMs);
 
-  Plotly.newPlot("chartPolymerMix", [
-    { y: POLYMERS, x: pImpVals, name: "Import (CIF)", type: "bar", orientation: "h", marker: { color: "#1F2A6B" } },
-    { y: POLYMERS, x: pExpVals, name: "Export (FOB)", type: "bar", orientation: "h", marker: { color: "#D95338" } }
-  ], {
-    barmode: "group", margin: { t: 20, r: 20, b: 40, l: 105 },
-    legend: { orientation: "h", y: 1.12 }, xaxis: { title: unitSuffix, gridcolor: "#EDF2F7" },
-    yaxis: { autorange: "reversed" }, paper_bgcolor: "transparent", plot_bgcolor: "transparent"
-  }, { responsive: true, displayModeBar: false });
-
-  const valScaleFactor = isTons ? 1 : 46.5;
-  const impPartners = TOP_IMP_PARTNERS_BASE.map(d => ({ name: d.name, val: d.val * impMult * valScaleFactor }));
-  const expPartners = TOP_EXP_PARTNERS_BASE.map(d => ({ name: d.name, val: d.val * expMult * valScaleFactor }));
-
-  Plotly.newPlot("chartTopImp", [{
-    y: impPartners.map(d => d.name), x: impPartners.map(d => d.val),
-    type: "bar", orientation: "h",
-    marker: { color: impPartners.map(d => d.name === "Others" ? "#9AA5B1" : "#1F2A6B") },
-    text: impPartners.map(d => fmt(d.val, 0)), textposition: "outside"
-  }], {
-    margin: { t: 10, r: 55, b: 35, l: 95 }, xaxis: { title: unitSuffix, gridcolor: "#EDF2F7" },
-    yaxis: { autorange: "reversed" }, paper_bgcolor: "transparent", plot_bgcolor: "transparent"
-  }, { responsive: true, displayModeBar: false });
-
-  Plotly.newPlot("chartTopExp", [{
-    y: expPartners.map(d => d.name), x: expPartners.map(d => d.val),
-    type: "bar", orientation: "h",
-    marker: { color: expPartners.map(d => d.name === "Others" ? "#9AA5B1" : "#D95338") },
-    text: expPartners.map(d => fmt(d.val, 0)), textposition: "outside"
-  }], {
-    margin: { t: 10, r: 55, b: 35, l: 95 }, xaxis: { title: unitSuffix, gridcolor: "#EDF2F7" },
-    yaxis: { autorange: "reversed" }, paper_bgcolor: "transparent", plot_bgcolor: "transparent"
-  }, { responsive: true, displayModeBar: false });
-
-  const sankeyNodes = [
-    "Total MJP Export", ...POLYMERS,
-    "China", "Indonesia", "Vietnam", "India", "Japan", "Other Markets"
-  ];
-  const nodeColors = [
-    "#1F2A6B", ...POLYMERS.map(p => POLYMER_COLORS[p]),
-    "#D95338", "#1F2A6B", "#008B8B", "#E59A1C", "#5C768D", "#9AA5B1"
-  ];
-  const sources = [], targets = [], values = [];
-  POLYMERS.forEach((p, i) => {
-    const pVal = (isTons ? OCT_POLYMER_BASE[p].expT : OCT_POLYMER_BASE[p].expB) * expMult;
-    sources.push(0); targets.push(i + 1); values.push(pVal);
-    const weights = p === "PP" ? [0.19, 0.17, 0.14, 0.14, 0.08, 0.28]
-                  : p === "LDPE & LLDPE" ? [0.32, 0.18, 0.12, 0.08, 0.10, 0.20]
-                  : p === "PVC" ? [0.05, 0.12, 0.18, 0.45, 0.03, 0.17]
-                  : [0.24, 0.15, 0.15, 0.12, 0.09, 0.25];
-    weights.forEach((w, dIdx) => { sources.push(i + 1); targets.push(8 + dIdx); values.push(pVal * w); });
-  });
-
-  Plotly.newPlot("chartSankey", [{
-    type: "sankey", orientation: "h",
-    node: { pad: 14, thickness: 18, line: { color: "#fff", width: 0.5 }, label: sankeyNodes, color: nodeColors },
-    link: { source: sources, target: targets, value: values, color: "rgba(154,165,177,0.28)" }
-  }], { margin: { t: 15, r: 15, b: 15, l: 15 }, paper_bgcolor: "transparent" }, { responsive: true, displayModeBar: false });
-
-  Plotly.newPlot("chartRegionBar", [
-    { y: REGION_DATA_BASE.map(r => r.sub), x: REGION_DATA_BASE.map(r => r.impShare * 100), name: "Import Share (%)", type: "bar", orientation: "h", marker: { color: "#1F2A6B" } },
-    { y: REGION_DATA_BASE.map(r => r.sub), x: REGION_DATA_BASE.map(r => r.expShare * 100), name: "Export Share (%)", type: "bar", orientation: "h", marker: { color: "#D95338" } }
-  ], {
-    barmode: "group", margin: { t: 20, r: 20, b: 40, l: 155 },
-    legend: { orientation: "h", y: 1.12 }, xaxis: { title: "Share (%)", gridcolor: "#EDF2F7" },
-    yaxis: { autorange: "reversed" }, paper_bgcolor: "transparent", plot_bgcolor: "transparent"
-  }, { responsive: true, displayModeBar: false });
-
-  const depBody = document.querySelector("#depTable tbody");
-  depBody.innerHTML = "";
-  REGION_DATA_BASE.forEach(r => {
-    const rImp = impMetric * r.impShare;
-    const rExp = expMetric * r.expShare;
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td><strong>${r.macro}</strong></td>
-      <td>${r.sub}</td>
-      <td>${fmt(rImp, isTons ? 1 : 0)}</td>
-      <td>${(r.impShare * 100).toFixed(1)}%</td>
-      <td class="star-cell">${starBadge(r.impShare)}</td>
-      <td>${fmt(rExp, isTons ? 1 : 0)}</td>
-      <td>${(r.expShare * 100).toFixed(1)}%</td>
-      <td class="star-cell">${starBadge(r.expShare)}</td>
-    `;
-    depBody.appendChild(tr);
-  });
-
-  renderFocusTable(impMult, expMult);
-}
-
-function renderFocusTable(impMult, expMult) {
-  const query = (document.getElementById("productSearch").value || "").toLowerCase();
-  const tbody = document.querySelector("#focusTable tbody");
+  const tbody = document.getElementById("summaryBody");
   tbody.innerHTML = "";
-  FOCUS_PRODUCTS_BASE
-    .filter(p => p.name.toLowerCase().includes(query) || p.cat.toLowerCase().includes(query))
-    .forEach(p => {
-      const iT = p.impT * impMult, iB = p.impB * impMult;
-      const eT = p.expT * expMult, eB = p.expB * expMult;
-      const netT = eT - iT;
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td><span style="background:#EEF2F6;padding:2px 8px;border-radius:4px;font-weight:600;font-size:11px;">${p.cat}</span></td>
-        <td><strong>${p.name}</strong></td>
-        <td>${fmt(iT, 2)}</td>
-        <td>${fmt(iB, 1)}</td>
-        <td>${fmt(eT, 2)}</td>
-        <td>${fmt(eB, 1)}</td>
-        <td style="font-weight:700;color:${netT >= 0 ? '#166534' : '#991B1B'};">${netT >= 0 ? '+' : ''}${fmt(netT, 2)}</td>
-      `;
-      tbody.appendChild(tr);
+  renderedRows = [];
+
+  PAYLOAD.products.forEach((p, idx) => {
+    const [impT, impB, expT, expB] = curData.map[p.code];
+    const [pImpT, , pExpT] = prevData.hasData ? prevData.map[p.code] : [0, 0, 0, 0];
+    const [yImpT, , yExpT] = yoyData.hasData ? yoyData.map[p.code] : [0, 0, 0, 0];
+
+    const impPrevPct = (currentMode === "monthly" || currentMode === "quarterly")
+      ? formatTrendPct(impT, pImpT, prevData.hasData)
+      : { text: "-", cls: "trend-flat" };
+    const impYoYPct = formatTrendPct(impT, yImpT, yoyData.hasData);
+
+    const expPrevPct = (currentMode === "monthly" || currentMode === "quarterly")
+      ? formatTrendPct(expT, pExpT, prevData.hasData)
+      : { text: "-", cls: "trend-flat" };
+    const expYoYPct = formatTrendPct(expT, yExpT, yoyData.hasData);
+
+    const strImpT = formatPubVal(impT);
+    const strImpB = formatPubVal(impB);
+    const strExpT = formatPubVal(expT);
+    const strExpB = formatPubVal(expB);
+    const strNet = formatPubNet(expT, impT);
+
+    renderedRows.push({
+      Product: p.name,
+      Imp_Vol: strImpT, Imp_Val: strImpB, Imp_Prev: impPrevPct.text, Imp_YoY: impYoYPct.text,
+      Exp_Vol: strExpT, Exp_Val: strExpB, Exp_Prev: expPrevPct.text, Exp_YoY: expYoYPct.text,
+      Net_Trade: strNet
     });
+
+    const tr = document.createElement("tr");
+    if (Math.floor(idx / 5) % 2 === 1) tr.className = "band-alt";
+
+    tr.innerHTML = `
+      <td class="col-name">${p.name}</td>
+      <td class="col-num">${strImpT}</td>
+      <td class="col-num">${strImpB}</td>
+      <td class="col-pct ${impPrevPct.cls}">${impPrevPct.text}</td>
+      <td class="col-pct ${impYoYPct.cls}">${impYoYPct.text}</td>
+      <td class="col-num">${strExpT}</td>
+      <td class="col-num">${strExpB}</td>
+      <td class="col-pct ${expPrevPct.cls}">${expPrevPct.text}</td>
+      <td class="col-pct ${expYoYPct.cls}">${expYoYPct.text}</td>
+      <td class="col-net">${strNet}</td>
+    `;
+    tbody.appendChild(tr);
+  });
 }
 
-document.querySelectorAll("#timeframeControl .seg-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll("#timeframeControl .seg-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    state.timeframe = btn.dataset.tf;
-    populatePeriodOptions();
-    renderDashboard();
+function exportCSV() {
+  const prevHdr = document.getElementById("hdrImpPrev").textContent;
+  const headers = [
+    "Products",
+    "Import Volume (t)", "Import Value (THB '000)", `Import ${prevHdr}`, "Import Vol YoY (%)",
+    "Export Volume (t)", "Export Value (THB '000)", `Export ${prevHdr}`, "Export Vol YoY (%)",
+    "Net Trade (Export - Import) Volume (t)"
+  ];
+  const lines = [headers.join(",")];
+  renderedRows.forEach(r => {
+    lines.push([
+      `"${r.Product}"`,
+      `"${r.Imp_Vol}"`, `"${r.Imp_Val}"`, `"${r.Imp_Prev}"`, `"${r.Imp_YoY}"`,
+      `"${r.Exp_Vol}"`, `"${r.Exp_Val}"`, `"${r.Exp_Prev}"`, `"${r.Exp_YoY}"`,
+      `"${r.Net_Trade}"`
+    ].join(","));
   });
-});
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `PEIT_FOCUS_Summary_${currentPeriodTitle.replace(/[^a-zA-Z0-9]/g, "_")}.csv`;
+  a.click();
+}
 
-document.getElementById("periodSelect").addEventListener("change", e => {
-  state.periodIdx = Number(e.target.value);
-  renderDashboard();
-});
-
-document.getElementById("polymerSelect").addEventListener("change", e => {
-  state.polymer = e.target.value;
-  renderDashboard();
-});
-
-document.querySelectorAll("#unitControl .seg-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll("#unitControl .seg-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    state.unit = btn.dataset.unit;
-    renderDashboard();
+function exportExcel() {
+  const prevHdr = document.getElementById("hdrImpPrev").textContent;
+  const wsData = [
+    [`Key Petrochemical Trade Summary (${currentPeriodTitle})`],
+    ["Products", "Import (CIF)", "", "", "", "Export (FOB)", "", "", "", "Net Trade (Export - Import) Volume (t)"],
+    ["", "Volume (t)", "Value (THB '000)", prevHdr, "Vol YoY (%)", "Volume (t)", "Value (THB '000)", prevHdr, "Vol YoY (%)", ""]
+  ];
+  renderedRows.forEach(r => {
+    wsData.push([
+      r.Product, r.Imp_Vol, r.Imp_Val, r.Imp_Prev, r.Imp_YoY,
+      r.Exp_Vol, r.Exp_Val, r.Exp_Prev, r.Exp_YoY, r.Net_Trade
+    ]);
   });
-});
+  wsData.push([]);
+  wsData.push(["Source: Ministry of Commerce"]);
+  wsData.push(["Notes: 1. Figures are preliminary, final figures are compiled and confirmed by Ministry of Commerce at year-end."]);
+  wsData.push(["2. '-' indicates no import or export.  3. '0' indicates quantities of less than 0.5 ton and/or values of less than THB 500."]);
 
-document.querySelectorAll(".tab-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById(btn.dataset.tab).classList.add("active");
-    window.dispatchEvent(new Event("resize"));
-  });
-});
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+  ws["!merges"] = [
+    { s: { r: 0, c: 0 }, e: { r: 0, c: 9 } },
+    { s: { r: 1, c: 0 }, e: { r: 2, c: 0 } },
+    { s: { r: 1, c: 1 }, e: { r: 1, c: 4 } },
+    { s: { r: 1, c: 5 }, e: { r: 1, c: 8 } },
+    { s: { r: 1, c: 9 }, e: { r: 2, c: 9 } }
+  ];
+  ws["!cols"] = [
+    { wch: 44 }, { wch: 14 }, { wch: 18 }, { wch: 13 }, { wch: 13 },
+    { wch: 14 }, { wch: 18 }, { wch: 13 }, { wch: 13 }, { wch: 22 }
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "02 FOCUS_table");
+  XLSX.writeFile(wb, `PEIT_FOCUS_Summary_${currentPeriodTitle.replace(/[^a-zA-Z0-9]/g, "_")}.xlsx`);
+}
 
-document.getElementById("productSearch").addEventListener("input", () => {
-  const activeMonths = getActiveMonthIndices();
-  renderFocusTable(sumScaled(activeMonths, false), sumScaled(activeMonths, true));
-});
-
-populatePeriodOptions();
-renderDashboard();
+init();
 </script>
 </body>
 </html>

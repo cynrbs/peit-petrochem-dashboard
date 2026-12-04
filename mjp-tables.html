@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PEIT FOCUS | Major Polymer Trade by Country & Region</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --peit-navy: #1F497D;
+      --peit-blue: #418AB3;
+      --peit-green: #4BAE4F;
+      --bg-page: #E9EDF2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Carlito', 'Calibri', 'Inter', 'Sarabun', sans-serif;
+      background: var(--bg-page);
+      color: #111827;
+      padding-bottom: 40px;
+    }
+
+    /* Top Web Navigation Bar */
+    .web-topbar {
+      background: #141C4D;
+      color: #fff;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+    .web-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
+    .web-badge { background: var(--peit-green); padding: 3px 9px; border-radius: 5px; font-size: 12px; }
+    .web-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    .web-nav a {
+      color: #E2E8F0; text-decoration: none; font-size: 12.5px; font-weight: 600;
+      padding: 5px 12px; border-radius: 16px; background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .web-nav a.active { background: var(--peit-green); color: #fff; border-color: var(--peit-green); }
+
+    /* Control Toolbar */
+    .toolbar-wrap {
+      max-width: 1440px;
+      margin: 18px auto 14px;
+      padding: 0 14px;
+    }
+    .toolbar {
+      background: #fff;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .ctrl-left, .ctrl-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .seg-group {
+      display: inline-flex;
+      background: #EEF2F6;
+      padding: 3px;
+      border-radius: 7px;
+      gap: 3px;
+    }
+    .seg-btn {
+      border: none; background: transparent; padding: 6px 12px; border-radius: 5px;
+      font-size: 13px; font-weight: 600; color: #475569; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--peit-navy); color: #fff; }
+    .seg-btn.dir-imp.active { background: #1F497D; color: #fff; }
+    .seg-btn.dir-exp.active { background: #2B6CB0; color: #fff; }
+
+    select.ctrl-sel, input.ctrl-input {
+      padding: 6px 10px; border: 1px solid #CBD5E1; border-radius: 6px;
+      font-size: 13px; font-weight: 600; color: #1E293B; background: #fff;
+    }
+    input.ctrl-input { font-weight: 400; width: 210px; }
+    .btn-dl {
+      border: none; padding: 7px 13px; border-radius: 6px; font-size: 12.5px;
+      font-weight: 600; cursor: pointer; color: #fff; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn-pdf { background: #B91C1C; }
+    .btn-pdf:hover { background: #991B1B; }
+    .btn-xlsx { background: #15803D; }
+    .btn-xlsx:hover { background: #166534; }
+    .btn-csv { background: #1F497D; }
+    .btn-csv:hover { background: #16355C; }
+
+    /* Publication Sheet Container */
+    .report-sheet {
+      max-width: 1440px;
+      margin: 0 auto;
+      background: #FFFFFF;
+      padding: 26px 30px 24px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+      border-radius: 4px;
+    }
+    .pub-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1.5px solid #94A3B8;
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: #475569;
+    }
+    .pub-section-tag {
+      display: inline-block;
+      background: var(--peit-green);
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 10px;
+      border-radius: 2px;
+    }
+    .pub-main-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1F497D;
+      margin-bottom: 4px;
+    }
+    .pub-sub-badge {
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0F172A;
+      background: #FEF3C7;
+      border: 1px solid #F59E0B;
+      padding: 3px 10px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    /* Table Styling */
+    .table-block-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1F497D;
+      margin: 14px 0 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      margin-bottom: 18px;
+    }
+    table.mjp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      line-height: 1.25;
+    }
+    table.mjp-table th, table.mjp-table td {
+      padding: 3.5px 5px;
+      border: 0.5px solid #CBD5E1;
+      white-space: nowrap;
+    }
+    table.mjp-table th.col-entity, table.mjp-table td.col-entity {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+    table.mjp-table th.col-entity {
+      background: #D9E1F2;
+      color: #1F497D;
+      font-weight: 700;
+      text-align: left;
+      min-width: 175px;
+    }
+    table.mjp-table td.col-entity {
+      background: #FFFFFF;
+      text-align: left;
+      font-weight: 600;
+      color: #1E293B;
+    }
+
+    /* Alternating Group Headers */
+    .th-grp-even { background: #1F497D; color: #FFFFFF; font-weight: 700; text-align: center; }
+    .th-grp-odd  { background: #365F91; color: #FFFFFF; font-weight: 700; text-align: center; }
+    .th-grp-tot  { background: #1E3A2F; color: #FFFFFF; font-weight: 700; text-align: center; }
+
+    .th-sub-even { background: #2F5597; color: #FFFFFF; font-weight: 700; text-align: right; font-size: 11px; }
+    .th-sub-odd  { background: #4A7EBB; color: #FFFFFF; font-weight: 700; text-align: right; font-size: 11px; }
+    .th-sub-tot  { background: #2E5A44; color: #FFFFFF; font-weight: 700; text-align: right; font-size: 11px; }
+    .th-sub-tot.pct { text-align: center; }
+
+    /* Zebra striping every 5 rows */
+    table.mjp-table tbody tr.band-alt td { background-color: #F3F6FA; }
+    table.mjp-table tbody tr:hover td { background-color: #FEF9C3; }
+
+    /* Total Row at Bottom */
+    table.mjp-table tbody tr.total-row td {
+      background-color: #D9E1F2 !important;
+      color: #1F497D;
+      font-weight: 700;
+      border-top: 1.5px solid #1F497D;
+      border-bottom: 1.5px solid #1F497D;
+      padding-top: 5px;
+      padding-bottom: 5px;
+    }
+
+    td.col-num { text-align: right; font-variant-numeric: tabular-nums; color: #111827; }
+    td.col-tot-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; background-color: #F0FDF4; }
+    td.col-tot-pct { text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; background-color: #F0FDF4; }
+
+    .trend-up { color: #15803D; }
+    .trend-down { color: #C00000; }
+    .trend-flat { color: #475569; font-weight: 400; }
+
+    /* HS Definition Box & Footnotes */
+    .pub-footnotes {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #334155;
+      line-height: 1.45;
+    }
+    .hs-def-list {
+      margin-top: 6px;
+      padding: 8px 12px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+      font-size: 10.5px;
+      color: #475569;
+      line-height: 1.45;
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .web-topbar, .toolbar-wrap, .no-print { display: none !important; }
+      .report-sheet { box-shadow: none; padding: 3mm 4mm; max-width: 100%; width: 100%; }
+      table.mjp-table { font-size: 7pt; line-height: 1.12; }
+      table.mjp-table th, table.mjp-table td { padding: 1.5px 3px; }
+      table.mjp-table th.col-entity, table.mjp-table td.col-entity { position: static; }
+      table.mjp-table thead { display: table-header-group; }
+      @page { size: A4 landscape; margin: 5mm; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="web-topbar">
+  <div class="web-brand">
+    <span class="web-badge">PEIT FOCUS</span>
+    <span>Major Polymer Trade by Country & Region (Detailed Tables)</span>
+  </div>
+  <div class="web-nav">
+    <a href="index.html">1. 56 Products Summary</a>
+    <a href="hs-report.html">2. HS Code Report (11 Groups)</a>
+    <a href="mjp-overview.html">3. Major Polymers Charts</a>
+    <a href="dependency.html">4. Dependency & Risk Matrix</a>
+    <a href="mjp-tables.html" class="active">5. Major Polymers Tables</a>
+  </div>
+</div>
+
+<div class="toolbar-wrap">
+  <div class="toolbar">
+    <div class="toolbar-row">
+      <div class="ctrl-left">
+        <div class="seg-group" id="dirGroup">
+          <button class="seg-btn dir-imp active" data-dir="Import">Major Polymer Import Sources (CIF)</button>
+          <button class="seg-btn dir-exp" data-dir="Export">Major Polymer Export Destinations (FOB)</button>
+        </div>
+        <div class="seg-group" id="modeGroup">
+          <button class="seg-btn active" data-mode="monthly">Monthly</button>
+          <button class="seg-btn" data-mode="quarterly">Quarterly</button>
+          <button class="seg-btn" data-mode="ytd">YTD</button>
+          <button class="seg-btn" data-mode="yearly">Annually</button>
+        </div>
+        <select id="selYear" class="ctrl-sel"></select>
+        <select id="selSubPeriod" class="ctrl-sel"></select>
+      </div>
+
+      <div class="ctrl-right">
+        <button class="btn-dl btn-pdf" onclick="window.print()">Download PDF</button>
+        <button class="btn-dl btn-xlsx" onclick="exportExcel()">Download Excel (.xlsx)</button>
+        <button class="btn-dl btn-csv" onclick="exportCSV()">Download CSV</button>
+      </div>
+    </div>
+
+    <div class="toolbar-row" style="border-top:1px solid #F1F5F9; padding-top:8px;">
+      <div class="ctrl-left">
+        <span style="font-size:12.5px; font-weight:700; color:#1F497D;">เลือกมุมมองคอลัมน์:</span>
+        <select id="selPolymerView" class="ctrl-sel" style="border-color:#1F497D; background:#EFF6FF;">
+          <option value="ALL">All 8 Major Polymers (LDPE, LLDPE, HDPE, PP, PS&EPS, ABS&SAN, PVC, PET)</option>
+          <option value="0">เจาะราย HS Code: LDPE (Low-Density Polyethylene)</option>
+          <option value="1">เจาะราย HS Code: LLDPE (Linear Low-Density Polyethylene)</option>
+          <option value="2">เจาะราย HS Code: HDPE (High-Density Polyethylene)</option>
+          <option value="3">เจาะราย HS Code: PP (Polypropylene Homo & Copolymer)</option>
+          <option value="4">เจาะราย HS Code: GPPS, HIPS & EPS (Polystyrene)</option>
+          <option value="5">เจาะราย HS Code: ABS & SAN</option>
+          <option value="6">เจาะราย HS Code: PVC (Polyvinyl Chloride)</option>
+          <option value="7">เจาะราย HS Code: PET (Polyethylene Terephthalate)</option>
+        </select>
+        <input type="text" id="txtSearchCountry" class="ctrl-input" placeholder="ค้นหาชื่อประเทศ (เช่น China, Vietnam)..." />
+      </div>
+      <div style="font-size:12px; color:#64748B;" id="summaryStatusTxt"></div>
+    </div>
+  </div>
+</div>
+
+<div class="report-sheet">
+  <div class="pub-top-meta">
+    <div><span class="pub-section-tag">II. Petrochemical</span></div>
+    <div id="pubIssueDate">PEIT FOCUS Statistics</div>
+  </div>
+
+  <div class="pub-main-title" id="mainPageTitle">Major Polymer Import Sources</div>
+  <div class="pub-sub-badge" id="viewModeBadge">View: All 8 Major Polymers (Separated LDPE & LLDPE) + Total & Trend</div>
+
+  <!-- TABLE 1: BY COUNTRY -->
+  <div class="table-block-title">
+    <span>1. Breakdown by Country (Alphabetical Order A–Z)</span>
+    <span style="font-size:11.5px; font-weight:400; color:#64748B;" id="countryCountLbl"></span>
+  </div>
+  <div class="table-responsive">
+    <table class="mjp-table" id="tblCountry">
+      <thead id="theadCountry"></thead>
+      <tbody id="tbodyCountry"></tbody>
+    </table>
+  </div>
+
+  <!-- TABLE 2: BY CONTINENT / REGION -->
+  <div class="table-block-title">
+    <span id="regBlockTitle">2. Breakdown by Continent / Region (Sorted by Total Volume)</span>
+  </div>
+  <div class="table-responsive">
+    <table class="mjp-table" id="tblRegion">
+      <thead id="theadRegion"></thead>
+      <tbody id="tbodyRegion"></tbody>
+    </table>
+  </div>
+
+  <div class="pub-footnotes">
+    <div><strong>Source:</strong> Ministry of Commerce</div>
+    <div><strong>Notes:</strong> 1. Polymer classification follows HS descriptions; minor variations may occur. &nbsp; 2. Figures are preliminary, final figures are compiled and confirmed by Ministry of Commerce at year-end.</div>
+    <div style="padding-left:36px;">3. "-" indicates no import or export. &nbsp; 4. "0" indicates quantities of less than 0.5 ton and/or values of less than THB 500.</div>
+    <div class="hs-def-list" id="hsDefBox"></div>
+  </div>
+</div>
+
+<script>
+const PAYLOAD = {"polymer_groups": [{"name": "LDPE", "hs_list": [{"hs_idx": 1, "hs": "39011019001", "short_name": "POLYETHYLENE SP.GR. < 0.94 FOR POLYETHYLENE USED IN THE MANUFACTURE OF FOOD PACKAGES OR BEVERGES IN PASTEURIZING OR UHT SYSTEM"}, {"hs_idx": 2, "hs": "39011019002", "short_name": "POLYETHYLENE SP.GR. < 0.94 FOR POLYETHYLENE USED IN THE MANUFACTURE OF TELPHONIC OR ELECTRIC WIRE"}, {"hs_idx": 3, "hs": "39011019090", "short_name": "POLYETHYLENE SP.GR. < 0.94 IN THE FORM OF LIQUIDS OR PASTES FOR OTHER"}, {"hs_idx": 5, "hs": "39011099001", "short_name": "POLYETHYLENE SP.GR. < 0.94 FOR POLYETHYLENE USED IN THE MANUFACTURE OF FOOD PACKAGES OR BEVERGES IN PASTEURIZING OR UHT SYSTEM"}, {"hs_idx": 6, "hs": "39011099002", "short_name": "POLYETHYLENE SP.GR. < 0.94 FOR POLYETHYLENE USED IN THE MANUFACTURE OF TELPHONIC OR ELECTRIC WIRE"}, {"hs_idx": 7, "hs": "39011099090", "short_name": "POLYETHYLENE SP.GR. < 0.94 OTHER FOR OTHER"}]}, {"name": "LLDPE", "hs_list": [{"hs_idx": 0, "hs": "39011012000", "short_name": "POLYETHYLENE SP.GR. < 0.94 LINEAR LOW-DENSITY POLYETHYLENE (LLDPE)"}, {"hs_idx": 4, "hs": "39011092000", "short_name": "POLYETHYLENE SP.GR. < 0.94 LINEAR LOW-DENSITY POLYETHYLENE (LLDPE)"}, {"hs_idx": 10, "hs": "39014000000", "short_name": "ETHYLENEALPHAOLEFIN COPOLYMERS, HAVING A SPECIFIC GRAVITY OF LESS THAN 0.94"}]}, {"name": "HDPE", "hs_list": [{"hs_idx": 8, "hs": "39012000001", "short_name": "POLYETHYLENE HAVING A SPECIFIC GRAVITY OF 0.94 OR MORE FOR POLYETHYLENE COPLYMERS USED IN THE MANUFACTURE OF TELEPHONIC OR ELECTRIC WIRE"}, {"hs_idx": 9, "hs": "39012000090", "short_name": "OTHER POLYETHYLENE HAVING A SPECIFIC GRAVITY OF 0.94 OR MORE"}]}, {"name": "PP", "hs_list": [{"hs_idx": 11, "hs": "39021030001", "short_name": "POLYPROPYLENE IN DISPERSION USED IN THE MANUFACTURE OF TELEPHONIC OR ELECTRIC WIRE"}, {"hs_idx": 12, "hs": "39021030090", "short_name": "OTHER POLYPROPYLENE IN DISPERSION"}, {"hs_idx": 13, "hs": "39021040000", "short_name": "POLYPROPYLENE GRANULES, PELLETS, BEADS, FLAKES, CHIPS AND SIMILAR FORMS"}, {"hs_idx": 14, "hs": "39021040001", "short_name": "POLYPROPYLENE IN GRANULES, PELLETS, BEADS, FLAKES, CHIPS AND SIMILAR FORMS USED IN THE MANUFACTURE OF TELEPHONIC OR ELECTRIC WIRE"}, {"hs_idx": 15, "hs": "39021040090", "short_name": "POLYPROPYLENE IN GRANULES, PELLETS, BEADS, FLAKES, CHIPS AND SIMILAR FORMS USED IN OTHERS"}, {"hs_idx": 16, "hs": "39021090001", "short_name": "POLYPROPYLENE IN USED IN THE MANUFACTURE OF TELEPHONIC OR ELECTRIC WIRE"}, {"hs_idx": 17, "hs": "39021090090", "short_name": "OTHER POLYPROPYLENE"}, {"hs_idx": 18, "hs": "39023030001", "short_name": "PROPYLENE COPOLYMERS IN THE FORM OF LIQUIDS OR PASTES USED IN THE MANUFACTURE OF TELEPHONIC OR ELECTRIC WIRE"}, {"hs_idx": 19, "hs": "39023030090", "short_name": "OTHER PROPYLENE COPOLYMERS IN THE FORM OF LIQUIDS OR PASTES"}, {"hs_idx": 20, "hs": "39023090001", "short_name": "OTHER PROPYLENE COPOLYMERS USED IN THE MANUFACTURE OF TELEPHONIC OR ELECTRIC WIRE"}, {"hs_idx": 21, "hs": "39023090090", "short_name": "OTHER PROPYLENE COPOLYMERS"}]}, {"name": "GPPS, HIPS & EPS", "hs_list": [{"hs_idx": 22, "hs": "39031110000", "short_name": "EXPANSIBLE POLYSTYRENE IN THE FORM OF GRANULES"}, {"hs_idx": 23, "hs": "39031190000", "short_name": "OTHER EXPANSIBLE POLYSTYRENE"}, {"hs_idx": 24, "hs": "39031910000", "short_name": "OTHER POLYSTYRENE IN DISPERSION"}, {"hs_idx": 25, "hs": "39031920001", "short_name": "POLYSTYRENE IN GRANULES, PELLETS, BEADS, FLAKES, CHIPS AND SIMILAR FORMS, HIGH IMPACT POLYSTYRENE (HIPS)"}, {"hs_idx": 26, "hs": "39031920090", "short_name": "OTHER POLYSTYRENE IN GRANULES, PELLETS, BEADS, FLAKES, CHIPS AND SIMILAR FORMS"}, {"hs_idx": 27, "hs": "39031990001", "short_name": "POLYSTYRENE IN OTHER FORM, HIGH IMPACT POLYSTYRENE (HIPS)"}, {"hs_idx": 28, "hs": "39031990090", "short_name": "OTHER POLYSTYRENE IN OTHER FORM"}, {"hs_idx": 36, "hs": "39039091000", "short_name": "OTHER POLYMERS OF STYRENE, IN OTHER FORMS, IMPACT POLYSTYRENE OF NOTCHED IZOD IMPACT AT 230C LESS THAN 80 J/M"}, {"hs_idx": 37, "hs": "39039099000", "short_name": "OTHER POLYMERS OF STYRENE, IN OTHER FORMS"}]}, {"name": "ABS & SAN", "hs_list": [{"hs_idx": 29, "hs": "39032040000", "short_name": "STYRENE-ACRYLONITRILE (SAN) COPOLYMERS IN AQUEOUS DISPERSION"}, {"hs_idx": 30, "hs": "39032050000", "short_name": "STYRENE-ACRYLONITRILE (SAN) COPOLYMERS IN NON-AQUEOUS DISPERSION"}, {"hs_idx": 31, "hs": "39032090000", "short_name": "OTHER STYRENE-ACRYLONITRILE (SAN) COPOLYMERS"}, {"hs_idx": 32, "hs": "39033040000", "short_name": "ACRYLONITRILE-BUTADIENE-STYRENE (ABS) COPOLYMERS IN AQUEOUS DISPERSION"}, {"hs_idx": 33, "hs": "39033050000", "short_name": "ACRYLONITRILE-BUTADIENE-STYRENE (ABS) COPOLYMERS IN NON-AQUEOUS DISPERSION"}, {"hs_idx": 34, "hs": "39033060000", "short_name": "ACRYLONITRILE-BUTADIENE-STYRENE (ABS) COPOLYMERS IN THE FORM OF GRANULES"}, {"hs_idx": 35, "hs": "39033090000", "short_name": "OTHER ACRYLONITRILE-BUTADIENE-STYRENE (ABS) COPOLYMERS"}]}, {"name": "PVC", "hs_list": [{"hs_idx": 38, "hs": "39041010000", "short_name": "POLY(VINYL CHLORIDE), NOT MIXED WITH ANY OTHER SUBSTANCES, HOMOPOLYMERS, SUSPENSION TYPE"}, {"hs_idx": 39, "hs": "39041091000", "short_name": "POLY(VINYL CHLORIDE), NOT MIXED WITH ANY OTHER SUBSTANCES, IN THE FORM OF GRANULES"}, {"hs_idx": 40, "hs": "39041092000", "short_name": "POLY(VINYL CHLORIDE), NOT MIXED WITH ANY OTHER SUBSTANCES, IN THE FORM OF POWDER"}, {"hs_idx": 41, "hs": "39041099000", "short_name": "OTHER POLY(VINYL CHLORIDE)"}, {"hs_idx": 42, "hs": "39042110000", "short_name": "NON-PLASTICISED POLYMERS OF VINYL CHLORIDE IN THE FORM OF GRANULES"}, {"hs_idx": 43, "hs": "39042120000", "short_name": "NON-PLASTICISED POLYMERS OF VINYL CHLORIDE IN THE FORM OF POWDER"}, {"hs_idx": 44, "hs": "39042190000", "short_name": "OTHER NON-PLASTICISED POLYMERS OF VINYL CHLORIDE"}, {"hs_idx": 45, "hs": "39042210000", "short_name": "PLASTICISED POLYMERS OF VINYL CHLORIDE IN DISPERSION"}, {"hs_idx": 46, "hs": "39042220000", "short_name": "PLASTICISED POLYMERS OF VINYL CHLORIDE IN THE FORM OF GRANULES"}, {"hs_idx": 47, "hs": "39042230000", "short_name": "PLASTICISED POLYMERS OF VINYL CHLORIDE IN THE FORM OF POWDER"}, {"hs_idx": 48, "hs": "39042290000", "short_name": "OTHER PLASTICISED POLYMERS OF VINYL CHLORIDE"}]}, {"name": "PET", "hs_list": [{"hs_idx": 49, "hs": "39076100000", "short_name": "POLY(ETHYLENE TEREPHTHALATE) HAVING A VISCOSITY NUMBER OF 78 ML/G OR HIGHER"}, {"hs_idx": 50, "hs": "39076910000", "short_name": "OTHER POLY(ETHYLENE TEREPHTHALATE) IN THE FORM OF GRANULES"}, {"hs_idx": 51, "hs": "39076990000", "short_name": "OTHER POLY(ETHYLENE TEREPHTHALATE) IN OTHER FORM"}]}], "hs_master": [{"hs": "39011012000", "short_name": "POLYETHYLENE SP.GR. < 0.94 LINEAR LOW-DENSITY POLYETHYLENE (LLDPE)", "poly_idx": 1}, {"hs": "39011019001", "short_name": "POLYETHYLENE SP.GR. < 0.94 FOR POLYETHYLENE USED IN THE MANUFACTURE OF FOOD PACKAGES OR BEVERGES IN PASTEURIZING OR UHT SYSTEM", "poly_idx": 0}, {"hs": "39011019002", "short_name": "POLYETHYLENE SP.GR. < 0.94 FOR POLYETHYLENE USED IN THE MANUFACTURE OF TELPHONIC OR ELECTRIC WIRE", "poly_idx": 0}, {"hs": "39011019090", "short_name": "POLYETHYLENE SP.GR. < 0.94 IN THE FORM OF LIQUIDS OR PASTES FOR OTHER", "poly_idx": 0}, {"hs": "39011092000", "short_name": "POLYETHYLENE SP.GR. < 0.94 LINEAR LOW-DENSITY POLYETHYLENE (LLDPE)", "poly_idx": 1}, {"hs": "39011099001", "short_name": "POLYETHYLENE SP.GR. < 0.94 FOR POLYETHYLENE USED IN THE MANUFACTURE OF FOOD PACKAGES OR BEVERGES IN PASTEURIZING OR UHT SYSTEM", "poly_idx": 0}, {"hs": "39011099002", "short_name": "POLYETHYLENE SP.GR. < 0.94 FOR POLYETHYLENE USED IN THE MANUFACTURE OF TELPHONIC OR ELECTRIC WIRE", "poly_idx": 0}, {"hs": "39011099090", "short_name": "POLYETHYLENE SP.GR. < 0.94 OTHER FOR OTHER", "poly_idx": 0}, {"hs": "39012000001", "short_name": "POLYETHYLENE HAVING A SPECIFIC GRAVITY OF 0.94 OR MORE FOR POLYETHYLENE COPLYMERS USED IN THE MANUFACTURE OF TELEPHONIC OR ELECTRIC WIRE", "poly_idx": 2}, {"hs": "39012000090", "short_name": "OTHER POLYETHYLENE HAVING A SPECIFIC GRAVITY OF 0.94 OR MORE", "poly_idx": 2}, {"hs": "39014000000", "short_name": "ETHYLENEALPHAOLEFIN COPOLYMERS, HAVING A SPECIFIC GRAVITY OF LESS THAN 0.94", "poly_idx": 1}, {"hs": "39021030001", "short_name": "POLYPROPYLENE IN DISPERSION USED IN THE MANUFACTURE OF TELEPHONIC OR ELECTRIC WIRE", "poly_idx": 3}, {"hs": "39021030090", "short_name": "OTHER POLYPROPYLENE IN DISPERSION", "poly_idx": 3}, {"hs": "39021040000", "short_name": "POLYPROPYLENE GRANULES, PELLETS, BEADS, FLAKES, CHIPS AND SIMILAR FORMS", "poly_idx": 3}, {"hs": "39021040001", "short_name": "POLYPROPYLENE IN GRANULES, PELLETS, BEADS, FLAKES, CHIPS AND SIMILAR FORMS USED IN THE MANUFACTURE OF TELEPHONIC OR ELECTRIC WIRE", "poly_idx": 3}, {"hs": "39021040090", "short_name": "POLYPROPYLENE IN GRANULES, PELLETS, BEADS, FLAKES, CHIPS AND SIMILAR FORMS USED IN OTHERS", "poly_idx": 3}, {"hs": "39021090001", "short_name": "POLYPROPYLENE IN USED IN THE MANUFACTURE OF TELEPHONIC OR ELECTRIC WIRE", "poly_idx": 3}, {"hs": "39021090090", "short_name": "OTHER POLYPROPYLENE", "poly_idx": 3}, {"hs": "39023030001", "short_name": "PROPYLENE COPOLYMERS IN THE FORM OF LIQUIDS OR PASTES USED IN THE MANUFACTURE OF TELEPHONIC OR ELECTRIC WIRE", "poly_idx": 3}, {"hs": "39023030090", "short_name": "OTHER PROPYLENE COPOLYMERS IN THE FORM OF LIQUIDS OR PASTES", "poly_idx": 3}, {"hs": "39023090001", "short_name": "OTHER PROPYLENE COPOLYMERS USED IN THE MANUFACTURE OF TELEPHONIC OR ELECTRIC WIRE", "poly_idx": 3}, {"hs": "39023090090", "short_name": "OTHER PROPYLENE COPOLYMERS", "poly_idx": 3}, {"hs": "39031110000", "short_name": "EXPANSIBLE POLYSTYRENE IN THE FORM OF GRANULES", "poly_idx": 4}, {"hs": "39031190000", "short_name": "OTHER EXPANSIBLE POLYSTYRENE", "poly_idx": 4}, {"hs": "39031910000", "short_name": "OTHER POLYSTYRENE IN DISPERSION", "poly_idx": 4}, {"hs": "39031920001", "short_name": "POLYSTYRENE IN GRANULES, PELLETS, BEADS, FLAKES, CHIPS AND SIMILAR FORMS, HIGH IMPACT POLYSTYRENE (HIPS)", "poly_idx": 4}, {"hs": "39031920090", "short_name": "OTHER POLYSTYRENE IN GRANULES, PELLETS, BEADS, FLAKES, CHIPS AND SIMILAR FORMS", "poly_idx": 4}, {"hs": "39031990001", "short_name": "POLYSTYRENE IN OTHER FORM, HIGH IMPACT POLYSTYRENE (HIPS)", "poly_idx": 4}, {"hs": "39031990090", "short_name": "OTHER POLYSTYRENE IN OTHER FORM", "poly_idx": 4}, {"hs": "39032040000", "short_name": "STYRENE-ACRYLONITRILE (SAN) COPOLYMERS IN AQUEOUS DISPERSION", "poly_idx": 5}, {"hs": "39032050000", "short_name": "STYRENE-ACRYLONITRILE (SAN) COPOLYMERS IN NON-AQUEOUS DISPERSION", "poly_idx": 5}, {"hs": "39032090000", "short_name": "OTHER STYRENE-ACRYLONITRILE (SAN) COPOLYMERS", "poly_idx": 5}, {"hs": "39033040000", "short_name": "ACRYLONITRILE-BUTADIENE-STYRENE (ABS) COPOLYMERS IN AQUEOUS DISPERSION", "poly_idx": 5}, {"hs": "39033050000", "short_name": "ACRYLONITRILE-BUTADIENE-STYRENE (ABS) COPOLYMERS IN NON-AQUEOUS DISPERSION", "poly_idx": 5}, {"hs": "39033060000", "short_name": "ACRYLONITRILE-BUTADIENE-STYRENE (ABS) COPOLYMERS IN THE FORM OF GRANULES", "poly_idx": 5}, {"hs": "39033090000", "short_name": "OTHER ACRYLONITRILE-BUTADIENE-STYRENE (ABS) COPOLYMERS", "poly_idx": 5}, {"hs": "39039091000", "short_name": "OTHER POLYMERS OF STYRENE, IN OTHER FORMS, IMPACT POLYSTYRENE OF NOTCHED IZOD IMPACT AT 230C LESS THAN 80 J/M", "poly_idx": 4}, {"hs": "39039099000", "short_name": "OTHER POLYMERS OF STYRENE, IN OTHER FORMS", "poly_idx": 4}, {"hs": "39041010000", "short_name": "POLY(VINYL CHLORIDE), NOT MIXED WITH ANY OTHER SUBSTANCES, HOMOPOLYMERS, SUSPENSION TYPE", "poly_idx": 6}, {"hs": "39041091000", "short_name": "POLY(VINYL CHLORIDE), NOT MIXED WITH ANY OTHER SUBSTANCES, IN THE FORM OF GRANULES", "poly_idx": 6}, {"hs": "39041092000", "short_name": "POLY(VINYL CHLORIDE), NOT MIXED WITH ANY OTHER SUBSTANCES, IN THE FORM OF POWDER", "poly_idx": 6}, {"hs": "39041099000", "short_name": "OTHER POLY(VINYL CHLORIDE)", "poly_idx": 6}, {"hs": "39042110000", "short_name": "NON-PLASTICISED POLYMERS OF VINYL CHLORIDE IN THE FORM OF GRANULES", "poly_idx": 6}, {"hs": "39042120000", "short_name": "NON-PLASTICISED POLYMERS OF VINYL CHLORIDE IN THE FORM OF POWDER", "poly_idx": 6}, {"hs": "39042190000", "short_name": "OTHER NON-PLASTICISED POLYMERS OF VINYL CHLORIDE", "poly_idx": 6}, {"hs": "39042210000", "short_name": "PLASTICISED POLYMERS OF VINYL CHLORIDE IN DISPERSION", "poly_idx": 6}, {"hs": "39042220000", "short_name": "PLASTICISED POLYMERS OF VINYL CHLORIDE IN THE FORM OF GRANULES", "poly_idx": 6}, {"hs": "39042230000", "short_name": "PLASTICISED POLYMERS OF VINYL CHLORIDE IN THE FORM OF POWDER", "poly_idx": 6}, {"hs": "39042290000", "short_name": "OTHER PLASTICISED POLYMERS OF VINYL CHLORIDE", "poly_idx": 6}, {"hs": "39076100000", "short_name": "POLY(ETHYLENE TEREPHTHALATE) HAVING A VISCOSITY NUMBER OF 78 ML/G OR HIGHER", "poly_idx": 7}, {"hs": "39076910000", "short_name": "OTHER POLY(ETHYLENE TEREPHTHALATE) IN THE FORM OF GRANULES", "poly_idx": 7}, {"hs": "39076990000", "short_name": "OTHER POLY(ETHYLENE TEREPHTHALATE) IN OTHER FORM", "poly_idx": 7}], "countries": [], "country_region": [], "ym_list": [{"y": 2024, "m": 1, "ym": "2024-01"}, {"y": 2024, "m": 2, "ym": "2024-02"}, {"y": 2024, "m": 3, "ym": "2024-03"}, {"y": 2024, "m": 4, "ym": "2024-04"}, {"y": 2024, "m": 5, "ym": "2024-05"}, {"y": 2024, "m": 6, "ym": "2024-06"}, {"y": 2024, "m": 7, "ym": "2024-07"}, {"y": 2024, "m": 8, "ym": "2024-08"}, {"y": 2024, "m": 9, "ym": "2024-09"}, {"y": 2024, "m": 10, "ym": "2024-10"}, {"y": 2024, "m": 11, "ym": "2024-11"}, {"y": 2024, "m": 12, "ym": "2024-12"}, {"y": 2025, "m": 1, "ym": "2025-01"}, {"y": 2025, "m": 2, "ym": "2025-02"}, {"y": 2025, "m": 3, "ym": "2025-03"}, {"y": 2025, "m": 4, "ym": "2025-04"}, {"y": 2025, "m": 5, "ym": "2025-05"}, {"y": 2025, "m": 6, "ym": "2025-06"}, {"y": 2025, "m": 7, "ym": "2025-07"}, {"y": 2025, "m": 8, "ym": "2025-08"}, {"y": 2025, "m": 9, "ym": "2025-09"}, {"y": 2025, "m": 10, "ym": "2025-10"}, {"y": 2025, "m": 11, "ym": "2025-11"}, {"y": 2025, "m": 12, "ym": "2025-12"}, {"y": 2026, "m": 1, "ym": "2026-01"}, {"y": 2026, "m": 2, "ym": "2026-02"}, {"y": 2026, "m": 3, "ym": "2026-03"}, {"y": 2026, "m": 4, "ym": "2026-04"}, {"y": 2026, "m": 5, "ym": "2026-05"}, {"y": 2026, "m": 6, "ym": "2026-06"}, {"y": 2026, "m": 7, "ym": "2026-07"}, {"y": 2026, "m": 8, "ym": "2026-08"}, {"y": 2026, "m": 9, "ym": "2026-09"}, {"y": 2026, "m": 10, "ym": "2026-10"}], "years": [2024, 2025, 2026], "latest_year": 2026, "latest_month": 10, "records": {}};
+const MONTH_FULL = ["", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTH_SHORT = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+let currentDir = "Import";
+let currentMode = "monthly";
+let currentPeriodTitle = "";
+let exportSnapshot = {
+  colDefs: [],
+  countryRows: [],
+  countryTotal: null,
+  regionRows: [],
+  regionTotal: null,
+  prevHeader: "Vol MoM (%)"
+};
+
+function init() {
+  const selYear = document.getElementById("selYear");
+  PAYLOAD.years.forEach(y => {
+    const opt = document.createElement("option");
+    opt.value = y;
+    opt.textContent = `ปี ${y}`;
+    selYear.appendChild(opt);
+  });
+  selYear.value = PAYLOAD.latest_year;
+
+  document.querySelectorAll("#dirGroup .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#dirGroup .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentDir = btn.dataset.dir;
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll("#modeGroup .seg-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#modeGroup .seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentMode = btn.dataset.mode;
+      populateSubPeriod();
+      renderAll();
+    });
+  });
+
+  selYear.addEventListener("change", () => {
+    populateSubPeriod();
+    renderAll();
+  });
+
+  document.getElementById("selSubPeriod").addEventListener("change", renderAll);
+  document.getElementById("selPolymerView").addEventListener("change", renderAll);
+  document.getElementById("txtSearchCountry").addEventListener("input", renderAll);
+
+  // Render Note 5 HS definitions
+  const defLines = PAYLOAD.polymer_groups.map(pg => `<strong>• ${pg.name}:</strong> ${pg.hs_list.map(h => h.hs).join(", ")}`);
+  document.getElementById("hsDefBox").innerHTML = `<strong>5. Product definitions and HS code coverage:</strong><br>` + defLines.join(" &nbsp;|&nbsp; ");
+
+  populateSubPeriod();
+  renderAll();
+}
+
+function populateSubPeriod() {
+  const yr = Number(document.getElementById("selYear").value);
+  const selSub = document.getElementById("selSubPeriod");
+  selSub.innerHTML = "";
+
+  const monthsInYear = PAYLOAD.ym_list.filter(x => x.y === yr).map(x => x.m);
+  const maxM = monthsInYear.length > 0 ? Math.max(...monthsInYear) : 12;
+
+  if (currentMode === "monthly") {
+    selSub.style.display = "inline-block";
+    monthsInYear.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m;
+      opt.textContent = MONTH_FULL[m];
+      selSub.appendChild(opt);
+    });
+    selSub.value = maxM;
+  } else if (currentMode === "quarterly") {
+    selSub.style.display = "inline-block";
+    const quarters = [
+      { q: 1, label: "Q1 (January – March)", months: [1, 2, 3] },
+      { q: 2, label: "Q2 (April – June)", months: [4, 5, 6] },
+      { q: 3, label: "Q3 (July – September)", months: [7, 8, 9] },
+      { q: 4, label: "Q4 (October – December)", months: [10, 11, 12] }
+    ];
+    let lastAvailQ = 1;
+    quarters.forEach(item => {
+      if (item.months.some(m => monthsInYear.includes(m))) {
+        const opt = document.createElement("option");
+        opt.value = item.q;
+        opt.textContent = item.label;
+        selSub.appendChild(opt);
+        lastAvailQ = item.q;
+      }
+    });
+    selSub.value = lastAvailQ;
+  } else if (currentMode === "ytd") {
+    selSub.style.display = "inline-block";
+    monthsInYear.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m;
+      opt.textContent = m === 1 ? "YTD January" : `YTD Jan – ${MONTH_SHORT[m]}`;
+      selSub.appendChild(opt);
+    });
+    selSub.value = maxM;
+  } else {
+    selSub.style.display = "none";
+  }
+}
+
+function getPeriodYMs() {
+  const yr = Number(document.getElementById("selYear").value);
+  const subVal = Number(document.getElementById("selSubPeriod").value || 1);
+  const availSet = new Set(PAYLOAD.ym_list.map(x => x.ym));
+
+  let curYMs = [], prevYMs = [], yoyYMs = [];
+  let prevHeader = "Vol MoM (%)";
+
+  if (currentMode === "monthly") {
+    const m = subVal;
+    curYMs = [`${yr}-${String(m).padStart(2, "0")}`];
+    const pm = m === 1 ? 12 : m - 1;
+    const py = m === 1 ? yr - 1 : yr;
+    prevYMs = [`${py}-${String(pm).padStart(2, "0")}`];
+    yoyYMs = [`${yr - 1}-${String(m).padStart(2, "0")}`];
+    currentPeriodTitle = `${MONTH_FULL[m]} ${yr}`;
+    prevHeader = "Vol MoM (%)";
+  } else if (currentMode === "quarterly") {
+    const q = subVal;
+    const qMonths = [(q - 1) * 3 + 1, (q - 1) * 3 + 2, (q - 1) * 3 + 3];
+    curYMs = qMonths.map(m => `${yr}-${String(m).padStart(2, "0")}`).filter(ym => availSet.has(ym));
+    const pq = q === 1 ? 4 : q - 1;
+    const py = q === 1 ? yr - 1 : yr;
+    const pqMonths = [(pq - 1) * 3 + 1, (pq - 1) * 3 + 2, (pq - 1) * 3 + 3];
+    prevYMs = pqMonths.map(m => `${py}-${String(m).padStart(2, "0")}`).filter(ym => availSet.has(ym));
+    yoyYMs = qMonths.map(m => `${yr - 1}-${String(m).padStart(2, "0")}`).filter(ym => availSet.has(ym));
+    currentPeriodTitle = `Q${q} ${yr} (${MONTH_SHORT[qMonths[0]]}–${MONTH_SHORT[qMonths[2]]})`;
+    prevHeader = "Vol QoQ (%)";
+  } else if (currentMode === "ytd") {
+    const m = subVal;
+    for (let i = 1; i <= m; i++) {
+      const ym1 = `${yr}-${String(i).padStart(2, "0")}`;
+      if (availSet.has(ym1)) curYMs.push(ym1);
+      const ym0 = `${yr - 1}-${String(i).padStart(2, "0")}`;
+      if (availSet.has(ym0)) yoyYMs.push(ym0);
+    }
+    currentPeriodTitle = m === 1 ? `YTD Jan ${yr}` : `YTD Jan–${MONTH_SHORT[m]} ${yr}`;
+    prevHeader = "Prev Period";
+  } else {
+    const monthsInYr = PAYLOAD.ym_list.filter(x => x.y === yr).map(x => x.m);
+    curYMs = monthsInYr.map(m => `${yr}-${String(m).padStart(2, "0")}`);
+    yoyYMs = monthsInYr.map(m => `${yr - 1}-${String(m).padStart(2, "0")}`).filter(ym => availSet.has(ym));
+    const maxM = monthsInYr.length > 0 ? Math.max(...monthsInYr) : 12;
+    currentPeriodTitle = maxM === 12 ? `Full Year ${yr}` : `Annual ${yr} (Jan–${MONTH_SHORT[maxM]})`;
+    prevHeader = "Prev Year";
+  }
+  return { curYMs, prevYMs, yoyYMs, prevHeader };
+}
+
+function formatPubVal(val) {
+  if (val === 0 || val === null || val === undefined) return "-";
+  if (Math.abs(val) < 0.5) return "0";
+  return Math.round(val).toLocaleString("en-US");
+}
+
+function formatTrendObj(curVal, baseVal, hasBase) {
+  if (!hasBase || baseVal === 0 || curVal === 0) {
+    return { text: "N/A", cls: "trend-flat" };
+  }
+  const pct = (curVal - baseVal) / baseVal;
+  if (Math.abs(pct) > 5.0) {
+    return pct > 0 ? { text: ">500% ▲", cls: "trend-up" } : { text: "<-500% ▼", cls: "trend-down" };
+  }
+  if (Math.abs(pct) < 0.05) {
+    return { text: "≈0%", cls: "trend-flat" };
+  }
+  const pInt = Math.round(pct * 100);
+  if (pInt > 0) return { text: `+${pInt}% ▲`, cls: "trend-up" };
+  return { text: `${pInt}% ▼`, cls: "trend-down" };
+}
+
+function aggregatePeriod(ymArray, dirStr, polyViewVal) {
+  const dirCode = dirStr === "Import" ? 0 : 1;
+  const numCols = polyViewVal === "ALL" ? 8 : PAYLOAD.polymer_groups[Number(polyViewVal)].hs_list.length;
+
+  const hsToCol = new Int32Array(PAYLOAD.hs_master.length).fill(-1);
+  if (polyViewVal === "ALL") {
+    PAYLOAD.hs_master.forEach((item, hIdx) => { hsToCol[hIdx] = item.poly_idx; });
+  } else {
+    const pIdx = Number(polyViewVal);
+    PAYLOAD.polymer_groups[pIdx].hs_list.forEach((hObj, colIdx) => {
+      hsToCol[hObj.hs_idx] = colIdx;
+    });
+  }
+
+  const countryVals = {};
+  const regionVals = {};
+  const grandCols = Array.from({ length: numCols }, () => [0, 0]);
+  let grandTotT = 0, grandTotB = 0;
+  let hasData = false;
+
+  ymArray.forEach(ym => {
+    const recs = PAYLOAD.records[ym];
+    if (recs && recs.length > 0) {
+      hasData = true;
+      for (let i = 0; i < recs.length; i++) {
+        const [hIdx, dIdx, cIdx, tons, thb] = recs[i];
+        if (dIdx !== dirCode) continue;
+        const cCol = hsToCol[hIdx];
+        if (cCol < 0) continue;
+
+        if (!countryVals[cIdx]) {
+          countryVals[cIdx] = {
+            cols: Array.from({ length: numCols }, () => [0, 0]),
+            totT: 0,
+            totB: 0
+          };
+        }
+        countryVals[cIdx].cols[cCol][0] += tons;
+        countryVals[cIdx].cols[cCol][1] += thb;
+        countryVals[cIdx].totT += tons;
+        countryVals[cIdx].totB += thb;
+
+        const regName = PAYLOAD.country_region[cIdx];
+        if (!regionVals[regName]) {
+          regionVals[regName] = {
+            cols: Array.from({ length: numCols }, () => [0, 0]),
+            totT: 0,
+            totB: 0
+          };
+        }
+        regionVals[regName].cols[cCol][0] += tons;
+        regionVals[regName].cols[cCol][1] += thb;
+        regionVals[regName].totT += tons;
+        regionVals[regName].totB += thb;
+
+        grandCols[cCol][0] += tons;
+        grandCols[cCol][1] += thb;
+        grandTotT += tons;
+        grandTotB += thb;
+      }
+    }
+  });
+
+  return { hasData, numCols, countryVals, regionVals, grandCols, grandTotT, grandTotB };
+}
+
+function buildTableHeaders(theadId, firstColTitle, colDefs, valHeaderLabel, prevHeaderLabel) {
+  const thead = document.getElementById(theadId);
+  let row1 = `<tr><th rowspan="2" class="col-entity">${firstColTitle}</th>`;
+  let row2 = `<tr>`;
+
+  colDefs.forEach((col, idx) => {
+    const grpCls = idx % 2 === 0 ? "th-grp-even" : "th-grp-odd";
+    const subCls = idx % 2 === 0 ? "th-sub-even" : "th-sub-odd";
+    const titleHtml = col.subTitle
+      ? `${col.title}<br><span style="font-weight:400; font-size:10px; opacity:0.9;">${col.subTitle}</span>`
+      : col.title;
+    row1 += `<th colspan="2" class="${grpCls}">${titleHtml}</th>`;
+    row2 += `<th class="${subCls}">Volume<br>(t)</th><th class="${subCls}">${valHeaderLabel}<br>(THB '000)</th>`;
+  });
+
+  row1 += `<th colspan="4" class="th-grp-tot">Total (${colDefs.length > 1 ? "Selected Scope" : colDefs[0].title})</th></tr>`;
+  row2 += `
+    <th class="th-sub-tot">Volume<br>(t)</th>
+    <th class="th-sub-tot">${valHeaderLabel}<br>(THB '000)</th>
+    <th class="th-sub-tot pct">${prevHeaderLabel}</th>
+    <th class="th-sub-tot pct">Vol YoY<br>(%)</th>
+  </tr>`;
+
+  thead.innerHTML = row1 + row2;
+}
+
+function renderAll() {
+  const { curYMs, prevYMs, yoyYMs, prevHeader } = getPeriodYMs();
+  const polyViewVal = document.getElementById("selPolymerView").value;
+  const searchStr = (document.getElementById("txtSearchCountry").value || "").trim().toLowerCase();
+  const hasPrevMode = (currentMode === "monthly" || currentMode === "quarterly");
+
+  const isImp = currentDir === "Import";
+  const valLabel = isImp ? "CIF Value" : "FOB Value";
+  const mainTitle = isImp
+    ? `Major Polymer Import Sources (${currentPeriodTitle})`
+    : `Major Polymer Export Destinations (${currentPeriodTitle})`;
+
+  document.getElementById("pubIssueDate").textContent = currentPeriodTitle;
+  document.getElementById("mainPageTitle").textContent = mainTitle;
+  document.getElementById("regBlockTitle").textContent = isImp
+    ? "2. Breakdown by Continent / Region (by Total Import Volume)"
+    : "2. Breakdown by Continent / Region (by Total Export Volume)";
+
+  let colDefs = [];
+  if (polyViewVal === "ALL") {
+    colDefs = PAYLOAD.polymer_groups.map(pg => ({ title: pg.name, subTitle: "" }));
+    document.getElementById("viewModeBadge").textContent =
+      "View: All 8 Major Polymers (Separated LDPE & LLDPE) + Total & Trend";
+  } else {
+    const pg = PAYLOAD.polymer_groups[Number(polyViewVal)];
+    colDefs = pg.hs_list.map(h => ({ title: h.hs, subTitle: h.short_name }));
+    document.getElementById("viewModeBadge").textContent =
+      `Drill-Down View: ${pg.name} — Broken down into ${colDefs.length} HS Codes + Total & Trend`;
+  }
+
+  buildTableHeaders("theadCountry", "COUNTRY", colDefs, valLabel, prevHeader);
+  buildTableHeaders("theadRegion", "CONTINENT / REGION", colDefs, valLabel, prevHeader);
+
+  const cur = aggregatePeriod(curYMs, currentDir, polyViewVal);
+  const prev = hasPrevMode ? aggregatePeriod(prevYMs, currentDir, polyViewVal) : { hasData: false, countryVals: {}, regionVals: {}, grandTotT: 0 };
+  const yoy = aggregatePeriod(yoyYMs, currentDir, polyViewVal);
+
+  // 1. Render Country Table (Alphabetical A-Z)
+  const tbodyC = document.getElementById("tbodyCountry");
+  tbodyC.innerHTML = "";
+  const exportCountryRows = [];
+
+  const activeCIdxs = Object.keys(cur.countryVals)
+    .map(Number)
+    .filter(cIdx => {
+      const d = cur.countryVals[cIdx];
+      if (d.totT <= 0 && d.totB <= 0) return false;
+      if (searchStr && !PAYLOAD.countries[cIdx].toLowerCase().includes(searchStr)) return false;
+      return true;
+    })
+    .sort((a, b) => PAYLOAD.countries[a].localeCompare(PAYLOAD.countries[b]));
+
+  activeCIdxs.forEach((cIdx, rowIdx) => {
+    const cName = PAYLOAD.countries[cIdx];
+    const d = cur.countryVals[cIdx];
+    const pTotT = prev.hasData && prev.countryVals[cIdx] ? prev.countryVals[cIdx].totT : 0;
+    const yTotT = yoy.hasData && yoy.countryVals[cIdx] ? yoy.countryVals[cIdx].totT : 0;
+
+    const prevObj = hasPrevMode ? formatTrendObj(d.totT, pTotT, prev.hasData) : { text: "-", cls: "trend-flat" };
+    const yoyObj = formatTrendObj(d.totT, yTotT, yoy.hasData);
+
+    const tr = document.createElement("tr");
+    if (Math.floor(rowIdx / 5) % 2 === 1) tr.className = "band-alt";
+
+    let html = `<td class="col-entity">${cName}</td>`;
+    const rowFlat = [cName];
+
+    d.cols.forEach(([tVal, bVal]) => {
+      const sT = formatPubVal(tVal);
+      const sB = formatPubVal(bVal);
+      html += `<td class="col-num">${sT}</td><td class="col-num">${sB}</td>`;
+      rowFlat.push(sT, sB);
+    });
+
+    const sTotT = formatPubVal(d.totT);
+    const sTotB = formatPubVal(d.totB);
+    html += `
+      <td class="col-tot-num">${sTotT}</td>
+      <td class="col-tot-num">${sTotB}</td>
+      <td class="col-tot-pct ${prevObj.cls}">${prevObj.text}</td>
+      <td class="col-tot-pct ${yoyObj.cls}">${yoyObj.text}</td>
+    `;
+    rowFlat.push(sTotT, sTotB, prevObj.text, yoyObj.text);
+
+    tr.innerHTML = html;
+    tbodyC.appendChild(tr);
+    exportCountryRows.push(rowFlat);
+  });
+
+  // Country Grand Total Row
+  const totPrevObj = hasPrevMode ? formatTrendObj(cur.grandTotT, prev.grandTotT, prev.hasData) : { text: "-", cls: "trend-flat" };
+  const totYoyObj = formatTrendObj(cur.grandTotT, yoy.grandTotT, yoy.hasData);
+  const trCTot = document.createElement("tr");
+  trCTot.className = "total-row";
+  let totHtml = `<td class="col-entity">Total</td>`;
+  const totFlat = ["Total"];
+  cur.grandCols.forEach(([tVal, bVal]) => {
+    const sT = formatPubVal(tVal);
+    const sB = formatPubVal(bVal);
+    totHtml += `<td class="col-num">${sT}</td><td class="col-num">${sB}</td>`;
+    totFlat.push(sT, sB);
+  });
+  totHtml += `
+    <td class="col-num">${formatPubVal(cur.grandTotT)}</td>
+    <td class="col-num">${formatPubVal(cur.grandTotB)}</td>
+    <td style="text-align:center;" class="${totPrevObj.cls}">${totPrevObj.text}</td>
+    <td style="text-align:center;" class="${totYoyObj.cls}">${totYoyObj.text}</td>
+  `;
+  totFlat.push(formatPubVal(cur.grandTotT), formatPubVal(cur.grandTotB), totPrevObj.text, totYoyObj.text);
+  trCTot.innerHTML = totHtml;
+  tbodyC.appendChild(trCTot);
+
+  document.getElementById("countryCountLbl").textContent = `แสดง ${activeCIdxs.length} ประเทศ`;
+
+  // 2. Render Region Table (Sorted by Total Volume Descending)
+  const tbodyR = document.getElementById("tbodyRegion");
+  tbodyR.innerHTML = "";
+  const exportRegionRows = [];
+
+  const activeRegions = Object.keys(cur.regionVals)
+    .filter(rName => cur.regionVals[rName].totT > 0 || cur.regionVals[rName].totB > 0)
+    .sort((a, b) => cur.regionVals[b].totT - cur.regionVals[a].totT);
+
+  activeRegions.forEach((rName, rowIdx) => {
+    const d = cur.regionVals[rName];
+    const pTotT = prev.hasData && prev.regionVals[rName] ? prev.regionVals[rName].totT : 0;
+    const yTotT = yoy.hasData && yoy.regionVals[rName] ? yoy.regionVals[rName].totT : 0;
+
+    const prevObj = hasPrevMode ? formatTrendObj(d.totT, pTotT, prev.hasData) : { text: "-", cls: "trend-flat" };
+    const yoyObj = formatTrendObj(d.totT, yTotT, yoy.hasData);
+
+    const tr = document.createElement("tr");
+    if (Math.floor(rowIdx / 5) % 2 === 1) tr.className = "band-alt";
+
+    let html = `<td class="col-entity">${rName}</td>`;
+    const rowFlat = [rName];
+
+    d.cols.forEach(([tVal, bVal]) => {
+      const sT = formatPubVal(tVal);
+      const sB = formatPubVal(bVal);
+      html += `<td class="col-num">${sT}</td><td class="col-num">${sB}</td>`;
+      rowFlat.push(sT, sB);
+    });
+
+    const sTotT = formatPubVal(d.totT);
+    const sTotB = formatPubVal(d.totB);
+    html += `
+      <td class="col-tot-num">${sTotT}</td>
+      <td class="col-tot-num">${sTotB}</td>
+      <td class="col-tot-pct ${prevObj.cls}">${prevObj.text}</td>
+      <td class="col-tot-pct ${yoyObj.cls}">${yoyObj.text}</td>
+    `;
+    rowFlat.push(sTotT, sTotB, prevObj.text, yoyObj.text);
+
+    tr.innerHTML = html;
+    tbodyR.appendChild(tr);
+    exportRegionRows.push(rowFlat);
+  });
+
+  const trRTot = document.createElement("tr");
+  trRTot.className = "total-row";
+  trRTot.innerHTML = totHtml;
+  tbodyR.appendChild(trRTot);
+
+  exportSnapshot = {
+    colDefs,
+    countryRows: exportCountryRows,
+    countryTotal: totFlat,
+    regionRows: exportRegionRows,
+    regionTotal: totFlat,
+    prevHeader,
+    valLabel
+  };
+}
+
+function exportCSV() {
+  const { colDefs, countryRows, countryTotal, regionRows, regionTotal, prevHeader, valLabel } = exportSnapshot;
+  const headers = ["Category", "Country / Region"];
+  colDefs.forEach(c => {
+    const lbl = c.subTitle ? `${c.title} (${c.subTitle})` : c.title;
+    headers.push(`${lbl} Volume (t)`, `${lbl} ${valLabel} (THB '000)`);
+  });
+  headers.push("Total Volume (t)", `Total ${valLabel} (THB '000)`, `Total ${prevHeader}`, "Total Vol YoY (%)");
+
+  const lines = [headers.map(h => `"${h}"`).join(",")];
+  countryRows.forEach(r => lines.push(`"By Country",` + r.map(v => `"${v}"`).join(",")));
+  lines.push(`"By Country",` + countryTotal.map(v => `"${v}"`).join(","));
+  regionRows.forEach(r => lines.push(`"By Region",` + r.map(v => `"${v}"`).join(",")));
+  lines.push(`"By Region",` + regionTotal.map(v => `"${v}"`).join(","));
+
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `PEIT_FOCUS_MJP_${currentDir}_${currentPeriodTitle.replace(/[^a-zA-Z0-9]/g, "_")}.csv`;
+  a.click();
+}
+
+function exportExcel() {
+  const { colDefs, countryRows, countryTotal, regionRows, regionTotal, prevHeader, valLabel } = exportSnapshot;
+  const wb = XLSX.utils.book_new();
+
+  function buildSheet(titleStr, entityHeader, rows, totRow) {
+    const r1 = [titleStr];
+    const r2 = [entityHeader];
+    const r3 = [""];
+    const merges = [{ s: { r: 1, c: 0 }, e: { r: 2, c: 0 } }];
+
+    let cIdx = 1;
+    colDefs.forEach(col => {
+      const lbl = col.subTitle ? `${col.title} - ${col.subTitle}` : col.title;
+      r2.push(lbl, "");
+      r3.push("Volume (t)", `${valLabel} (THB '000)`);
+      merges.push({ s: { r: 1, c: cIdx }, e: { r: 1, c: cIdx + 1 } });
+      cIdx += 2;
+    });
+
+    r2.push("Total", "", "", "");
+    r3.push("Volume (t)", `${valLabel} (THB '000)`, prevHeader, "Vol YoY (%)");
+    merges.push({ s: { r: 1, c: cIdx }, e: { r: 1, c: cIdx + 3 } });
+    merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: cIdx + 3 } });
+
+    const wsData = [r1, r2, r3, ...rows, totRow];
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
+    ws["!merges"] = merges;
+    ws["!cols"] = [{ wch: 26 }, ...Array(cIdx + 3).fill({ wch: 14 })];
+    return ws;
+  }
+
+  const dirTitle = currentDir === "Import" ? "Major Polymer Import Sources" : "Major Polymer Export Destinations";
+  XLSX.utils.book_append_sheet(wb, buildSheet(`${dirTitle} by Country (${currentPeriodTitle})`, "COUNTRY", countryRows, countryTotal), "1_By_Country");
+  XLSX.utils.book_append_sheet(wb, buildSheet(`${dirTitle} by Region (${currentPeriodTitle})`, "CONTINENT / REGION", regionRows, regionTotal), "2_By_Region");
+
+  XLSX.writeFile(wb, `PEIT_FOCUS_MJP_${currentDir}_${currentPeriodTitle.replace(/[^a-zA-Z0-9]/g, "_")}.xlsx`);
+}
+
+init();
+</script>
+</body>
+</html>
