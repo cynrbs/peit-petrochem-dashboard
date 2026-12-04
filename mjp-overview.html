@@ -3,28 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PEIT FOCUS | Major Polymers Trade Overview</title>
+  <title>PEIT FOCUS | Major Polymer Trade Overview</title>
   <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --peit-navy: #1F497D;
-      --peit-blue: #418AB3;
-      --peit-green: #4BAE4F;
-      --bg-page: #E9EDF2;
+      --peit-topbar: #1B1F54;
+      --peit-navy: #2A2F7A;
+      --peit-blue: #4A66A0;
+      --peit-green: #4EB857;
+      --bg-page: #EEF0F6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Carlito', 'Calibri', 'Inter', 'Sarabun', sans-serif;
+      font-family: 'Inter', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg-page);
       color: #111827;
       padding-bottom: 40px;
+      -webkit-font-smoothing: antialiased;
     }
 
     /* Top Web Navigation Bar */
     .web-topbar {
-      background: #141C4D;
+      background: var(--peit-topbar);
       color: #fff;
       padding: 12px 24px;
       display: flex;
@@ -46,9 +48,10 @@
 
     /* Control Toolbar */
     .toolbar-wrap {
-      max-width: 1320px;
+      width: 96%;
+      max-width: 1840px;
       margin: 16px auto 14px;
-      padding: 0 14px;
+      padding: 0;
     }
     .toolbar {
       background: #fff;
@@ -87,41 +90,23 @@
     .btn-pdf:hover { background: #991B1B; }
     .btn-xlsx { background: #15803D; }
     .btn-xlsx:hover { background: #166534; }
-    .btn-csv { background: #1F497D; }
-    .btn-csv:hover { background: #16355C; }
+    .btn-csv { background: var(--peit-navy); }
+    .btn-csv:hover { background: var(--peit-topbar); }
 
-    /* Publication Sheet Container */
+    /* Publication Sheet Container (Responsive Widescreen) */
     .report-sheet {
-      max-width: 1320px;
+      width: 96%;
+      max-width: 1840px;
       margin: 0 auto;
       background: #FFFFFF;
-      padding: 28px 34px 24px;
+      padding: clamp(20px, 2vw, 34px) clamp(20px, 2.5vw, 40px) clamp(18px, 1.8vw, 28px);
       box-shadow: 0 4px 18px rgba(0,0,0,0.08);
-      border-radius: 4px;
-    }
-    .pub-top-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      border-bottom: 1.5px solid #94A3B8;
-      padding-bottom: 4px;
-      margin-bottom: 8px;
-      font-size: 12px;
-      color: #475569;
-    }
-    .pub-section-tag {
-      display: inline-block;
-      background: var(--peit-green);
-      color: #fff;
-      font-weight: 700;
-      font-size: 12px;
-      padding: 2px 10px;
-      border-radius: 2px;
+      border-radius: 6px;
     }
     .pub-main-title {
-      font-size: 19px;
+      font-size: clamp(20px, 1.4vw, 26px);
       font-weight: 700;
-      color: #1F497D;
+      color: var(--peit-navy);
       margin-bottom: 16px;
     }
 
@@ -144,9 +129,9 @@
       margin-bottom: 12px;
     }
     .sec-title {
-      font-size: 15.5px;
+      font-size: clamp(15.5px, 1.05vw, 18.5px);
       font-weight: 700;
-      color: #1F497D;
+      color: var(--peit-navy);
     }
 
     /* Dual Donut Grid */
@@ -167,9 +152,9 @@
     .chart-box-title {
       text-align: center;
       font-weight: 700;
-      font-size: 14.5px;
+      font-size: 15px;
       color: #0F172A;
-      margin-bottom: 2px;
+      margin-bottom: 6px;
     }
     .donut-summary-box {
       text-align: center;
@@ -179,14 +164,18 @@
       margin-top: 4px;
     }
     .tot-line {
-      font-size: 13.5px;
+      font-size: clamp(13.5px, 0.9vw, 15px);
       font-weight: 700;
       color: #1E293B;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
     }
     .trend-line {
-      font-size: 12.5px;
-      font-weight: 700;
+      font-size: clamp(12.5px, 0.85vw, 14px);
+      font-weight: 600;
       margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
     }
     .trend-up { color: #15803D; }
     .trend-down { color: #C00000; }
@@ -209,10 +198,10 @@
     }
     .poly-card-title {
       text-align: center;
-      font-size: 15px;
+      font-size: 16.5px;
       font-weight: 700;
-      color: #111827;
-      margin-bottom: 4px;
+      color: var(--peit-navy);
+      margin-bottom: 6px;
     }
     .poly-split {
       display: grid;
@@ -222,45 +211,72 @@
     }
     .poly-half {
       position: relative;
-      background: #EFEDE8;
-      border-radius: 3px;
-      padding-top: 4px;
+      background: #F4F6FA;
+      border-radius: 4px;
+      padding-top: 6px;
     }
     .poly-half-hdr {
       text-align: center;
-      font-size: 12px;
-      line-height: 1.25;
+      font-size: 13.5px;
+      line-height: 1.3;
       color: #111827;
-      margin-bottom: -4px;
+      margin-bottom: -2px;
       position: relative;
       z-index: 2;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
     }
-    .poly-half-hdr strong { font-weight: 700; font-size: 12.5px; }
+    .poly-half-hdr strong { font-weight: 700; font-size: 14px; }
     .poly-half-trend {
-      font-size: 10.5px;
-      font-weight: 700;
-      margin-top: 1px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 2px;
     }
 
     .pub-footnotes {
-      margin-top: 8px;
-      font-size: 11px;
+      margin-top: 12px;
+      font-size: clamp(12px, 0.8vw, 14px);
       color: #334155;
       line-height: 1.45;
+    }
+    .footnotes-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 8px;
+      row-gap: 2px;
+      align-items: start;
+    }
+    .notes-label {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .notes-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .notes-list li {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      flex-wrap: wrap;
-      gap: 10px;
+      align-items: flex-start;
+      gap: 5px;
+    }
+    .notes-num {
+      flex-shrink: 0;
+      min-width: 1.2em;
     }
 
     @media print {
-      body { background: #fff; padding: 0; }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body { background: #fff; margin: 0; padding: 0; width: 100%; }
       .web-topbar, .toolbar-wrap, .no-print { display: none !important; }
-      .report-sheet { box-shadow: none; padding: 4mm 6mm; max-width: 100%; width: 100%; }
+      .report-sheet { box-shadow: none; border-radius: 0; margin: 0; padding: 0; max-width: 100%; width: 100%; }
       .sec-block { break-inside: avoid; page-break-inside: avoid; padding: 10px; margin-bottom: 12px; }
       .poly-card { break-inside: avoid; page-break-inside: avoid; }
-      @page { size: A4 landscape; margin: 6mm; }
+      .pub-footnotes { font-size: 8pt; margin-top: 8px; }
+      @page { size: A4 landscape; margin: 7mm 6mm; }
     }
   </style>
 </head>
@@ -269,18 +285,18 @@
 <div class="web-topbar">
   <div class="web-brand">
     <span class="web-badge">PEIT FOCUS</span>
-    <span>Thailand Petrochemical Trade Analytics</span>
+    <span>Thailand Petrochemical Statistics</span>
   </div>
   <div class="web-nav">
-    <a href="index.html">1. 56 Products Summary</a>
-    <a href="hs-report.html">2. HS Code Report (11 Groups)</a>
-    <a href="mjp-overview.html" class="active">3. Major Polymers Charts</a>
+    <a href="index.html">1. Petrochemical Trade</a>
+    <a href="hs-report.html">2. Trade by HS Code</a>
+    <a href="mjp-overview.html" class="active">3. Major Polymer Trade</a>
     <a href="dependency.html">4. Dependency & Risk Matrix</a>
     <a href="mjp-tables.html">5. Major Polymers Tables</a>
   </div>
 </div>
 
-<div class="no-print" style="max-width:1320px; margin:16px auto 0; padding:0 14px;"><div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; padding:12px 16px; box-shadow:0 1px 3px rgba(0,0,0,0.06);"><div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;"><a href="index.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#1F497D;">1. 56 Products Summary</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Key Petrochemical Trade Summary (Page 18)</div></a><a href="hs-report.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#1F497D;">2. HS Code Report (11 Groups)</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Trade by Product & Derivatives (Pages 19–23)</div></a><a href="mjp-overview.html" style="text-decoration:none; background:#F0FDF4; border:2px solid #4BAE4F; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#1F497D;">3. Major Polymers Charts<span style="background:#4BAE4F; color:#fff; font-size:10px; padding:1px 6px; border-radius:4px; margin-left:6px; white-space:nowrap;">Active</span></div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Trade Distribution by Country, Region & Polymer</div></a><a href="dependency.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#1F497D;">4. Dependency & Risk Matrix</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Market Concentration & Regional Dependency Matrix</div></a><a href="mjp-tables.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#1F497D;">5. Major Polymers Tables</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Import Sources & Export Destinations by Country/Region</div></a></div></div></div>
+<div class="no-print" style="width:96%; max-width:1840px; margin:16px auto 0; padding:0;"><div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; padding:12px 16px; box-shadow:0 1px 3px rgba(0,0,0,0.06);"><div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;"><a href="index.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#2A2F7A;">1. Petrochemical Trade</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Key Petrochemical Trade Summary</div></a><a href="hs-report.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#2A2F7A;">2. Trade by HS Code</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Trade by Product & Derivatives</div></a><a href="mjp-overview.html" style="text-decoration:none; background:#EEF9EF; border:2px solid #4EB857; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#2A2F7A;">3. Major Polymer Trade<span style="background:#4EB857; color:#fff; font-size:10px; padding:1px 6px; border-radius:4px; margin-left:6px; white-space:nowrap;">Active</span></div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Major Polymer Trade Overview</div></a><a href="dependency.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#2A2F7A;">4. Dependency & Risk Matrix</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Market Concentration & Regional Dependency Matrix</div></a><a href="mjp-tables.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#2A2F7A;">5. Major Polymers Tables</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Import Sources & Export Destinations by Country/Region</div></a></div></div></div>
 <div class="toolbar-wrap">
   <div class="toolbar">
     <div class="ctrl-left">
@@ -288,7 +304,7 @@
         <button class="seg-btn active" data-mode="monthly">Monthly</button>
         <button class="seg-btn" data-mode="quarterly">Quarterly</button>
         <button class="seg-btn" data-mode="ytd">YTD</button>
-        <button class="seg-btn" data-mode="yearly">Annually</button>
+        <button class="seg-btn" data-mode="yearly">Annual</button>
       </div>
       <select id="selYear" class="ctrl-sel"></select>
       <select id="selSubPeriod" class="ctrl-sel"></select>
@@ -303,12 +319,7 @@
 </div>
 
 <div class="report-sheet">
-  <div class="pub-top-meta">
-    <div><span class="pub-section-tag">II. Petrochemical</span></div>
-    <div id="pubIssueDate">PEIT FOCUS Statistics</div>
-  </div>
-
-  <div class="pub-main-title" id="mainPageTitle">Major Polymers Trade Overview</div>
+  <div class="pub-main-title" id="mainPageTitle">8. Thailand Major Polymer Trade Overview</div>
 
   <!-- SECTION 1: % TRADE DISTRIBUTION BY COUNTRY -->
   <div class="sec-block">
@@ -318,12 +329,12 @@
     <div class="dual-grid">
       <div class="chart-box">
         <div class="chart-box-title">Import</div>
-        <div id="donutCountryImp" style="height:290px;"></div>
+        <div id="donutCountryImp" style="height:360px;"></div>
         <div class="donut-summary-box" id="sumCountryImp"></div>
       </div>
       <div class="chart-box">
         <div class="chart-box-title">Export</div>
-        <div id="donutCountryExp" style="height:290px;"></div>
+        <div id="donutCountryExp" style="height:360px;"></div>
         <div class="donut-summary-box" id="sumCountryExp"></div>
       </div>
     </div>
@@ -337,12 +348,12 @@
     <div class="dual-grid">
       <div class="chart-box">
         <div class="chart-box-title">Import</div>
-        <div id="donutRegionImp" style="height:290px;"></div>
+        <div id="donutRegionImp" style="height:360px;"></div>
         <div class="donut-summary-box" id="sumRegionImp"></div>
       </div>
       <div class="chart-box">
         <div class="chart-box-title">Export</div>
-        <div id="donutRegionExp" style="height:290px;"></div>
+        <div id="donutRegionExp" style="height:360px;"></div>
         <div class="donut-summary-box" id="sumRegionExp"></div>
       </div>
     </div>
@@ -352,22 +363,25 @@
   <div class="sec-block">
     <div class="sec-header">
       <div class="sec-title" id="secPoly8Title">3. Trade Volumes by Country</div>
-      <div style="font-size:12px; color:#475569;">
-        <span style="display:inline-block; width:12px; height:12px; background:#C5972C; vertical-align:middle; border-radius:2px;"></span> <strong>Import</strong>
+      <div style="font-size:13px; color:#475569;">
+        <span style="display:inline-block; width:12px; height:12px; background:#2A2F7A; vertical-align:middle; border-radius:2px;"></span> <strong>Import</strong>
         &nbsp;&nbsp;
-        <span style="display:inline-block; width:12px; height:12px; background:#836953; vertical-align:middle; border-radius:2px;"></span> <strong>Export</strong>
+        <span style="display:inline-block; width:12px; height:12px; background:#4EB857; vertical-align:middle; border-radius:2px;"></span> <strong>Export</strong>
       </div>
     </div>
     <div class="poly8-grid" id="poly8Container"></div>
   </div>
 
   <div class="pub-footnotes">
-    <div>
-      <div><strong>Source:</strong> Ministry of Commerce</div>
-      <div><strong>Notes:</strong> 1. Major polymers include LDPE, LLDPE, HDPE, PP, PS & EPS, ABS & SAN, PVC, and PET.</div>
-      <div style="padding-left:36px;">2. Totals may not equal 100% due to rounding.</div>
+    <div class="footnotes-grid">
+      <div class="notes-label">Source:</div>
+      <div>Ministry of Commerce</div>
+      <div class="notes-label">Notes:</div>
+      <ol class="notes-list">
+        <li><span class="notes-num">1.</span><span>Major polymers include LDPE, LLDPE, HDPE, PP, PS &amp; EPS, ABS &amp; SAN, PVC, and PET.</span></li>
+        <li><span class="notes-num">2.</span><span>Totals may not equal 100% due to rounding.</span></li>
+      </ol>
     </div>
-    <div style="font-weight:700; color:#1F497D;">PEIT FOCUS Statistics</div>
   </div>
 </div>
 
@@ -378,8 +392,9 @@ const MONTH_SHORT = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug",
 const POLY_NAMES = PAYLOAD.polymer_names;
 
 const DONUT_PALETTE = [
-  "#C5972C", "#7F9366", "#E19A56", "#836953", "#D7C2A6",
-  "#BF6132", "#9A8A6E", "#6B8E9B", "#B0A18E", "#5A6E58"
+  "#2A2F7A", "#4A66A0", "#4EB857", "#2D6A6A", "#6B7DB3",
+  "#3B8B46", "#5E8C8C", "#8594C8", "#7CC982", "#3D4494",
+  "#94A3B8"
 ];
 
 let currentMode = "monthly";
@@ -428,11 +443,11 @@ function init() {
       <div class="poly-split">
         <div class="poly-half">
           <div class="poly-half-hdr" id="hdrImp_${idx}"></div>
-          <div id="barImp_${idx}" style="height:225px;"></div>
+          <div id="barImp_${idx}" style="height:275px;"></div>
         </div>
         <div class="poly-half">
           <div class="poly-half-hdr" id="hdrExp_${idx}"></div>
-          <div id="barExp_${idx}" style="height:225px;"></div>
+          <div id="barExp_${idx}" style="height:275px;"></div>
         </div>
       </div>
     `;
@@ -621,7 +636,7 @@ function formatPctPlain(curVal, baseVal, hasBase) {
   return pRound > 0 ? `+${pRound}%` : `${pRound}%`;
 }
 
-function buildDonutSlices(valMap, totalVal, topN = 6) {
+function buildDonutSlices(valMap, totalVal, topN = 10) {
   const entries = Object.entries(valMap)
     .filter(([, v]) => v > 0)
     .sort((a, b) => b[1] - a[1]);
@@ -630,11 +645,13 @@ function buildDonutSlices(valMap, totalVal, topN = 6) {
     return { labels: ["No Data"], values: [1], textLabels: ["No Data"], fullRows: [] };
   }
 
+  const nonOthers = entries.filter(([k]) => k !== "Others");
+  let othersSum = valMap["Others"] || 0;
   const slices = [];
-  let othersSum = 0;
-  entries.forEach(([k, v], i) => {
+
+  nonOthers.forEach(([k, v], i) => {
     const sharePct = (v / totalVal) * 100;
-    if (i < topN && sharePct >= 1.5 && k !== "Others") {
+    if (i < topN) {
       slices.push({ label: k, val: v, pct: sharePct });
     } else {
       othersSum += v;
@@ -647,7 +664,10 @@ function buildDonutSlices(valMap, totalVal, topN = 6) {
   return {
     labels: slices.map(s => s.label),
     values: slices.map(s => s.val),
-    textLabels: slices.map(s => `${s.label}<br>${Math.round(s.pct)}%`),
+    textLabels: slices.map(s => {
+      const pctStr = s.pct >= 0.5 ? `${Math.round(s.pct)}%` : "<1%";
+      return `${s.label}<br>${pctStr}`;
+    }),
     fullRows: entries.map(([k, v]) => ({ name: k, tons: v, share: (v / totalVal) * 100 }))
   };
 }
@@ -657,7 +677,7 @@ function renderDonut(divId, slicesObj) {
   Plotly.newPlot(divId, [{
     type: "pie",
     hole: 0.48,
-    domain: { x: [0.14, 0.86], y: [0.06, 0.94] },
+    domain: { x: [0.14, 0.86], y: [0.14, 0.86] },
     labels: slicesObj.labels,
     values: slicesObj.values,
     text: slicesObj.textLabels,
@@ -670,14 +690,30 @@ function renderDonut(divId, slicesObj) {
       colors: DONUT_PALETTE,
       line: { color: "#FFFFFF", width: 2 }
     },
-    textfont: { family: "Carlito, Inter, sans-serif", size: 11.5, color: "#111827" },
+    textfont: { family: "Inter, Sarabun, sans-serif", size: 11.5, color: "#111827" },
     hovertemplate: "<b>%{label}</b><br>Volume: %{value:,.0f} tons<br>Share: %{percent}<extra></extra>"
   }], {
     showlegend: false,
-    margin: { t: 28, b: 28, l: 82, r: 82 },
+    margin: { t: 54, b: 54, l: 86, r: 86 },
     paper_bgcolor: "transparent",
     plot_bgcolor: "transparent"
   }, { responsive: true, displayModeBar: false });
+}
+
+const SHORT_AXIS_NAME = {
+  "United Arab Emirates": "UAE",
+  "United States": "USA",
+  "United States of America": "USA",
+  "United Kingdom": "UK",
+  "Korea (South)": "South Korea",
+  "Russian Federation": "Russia",
+  "Hong Kong, China": "Hong Kong",
+  "Taiwan, China": "Taiwan"
+};
+function formatAxisCountry(name) {
+  if (SHORT_AXIS_NAME[name]) return SHORT_AXIS_NAME[name];
+  if (name.length > 16) return name.slice(0, 14) + "…";
+  return name;
 }
 
 // สร้างข้อมูล Top 5 + Others สำหรับกราฟแท่ง Section 3 พร้อมคำนวณ MoM/QoQ และ YoY รายประเทศ
@@ -730,15 +766,16 @@ function buildTop5BarsWithTrend(cMapCur, cMapPrev, hasPrev, cMapYoy, hasYoy, tot
 }
 
 function renderHalfBar(divId, barObj, barColor, yMax, showYAxis, prevLabel) {
-  const customData = barObj.momTexts.map((mTxt, i) => [mTxt, barObj.yoyTexts[i]]);
+  const xShort = barObj.x.map(formatAxisCountry);
+  const customData = barObj.momTexts.map((mTxt, i) => [mTxt, barObj.yoyTexts[i], barObj.x[i]]);
   const pLbl = prevLabel || "Prev";
   const hoverTemplate = prevLabel
-    ? `<b>%{x}</b><br>Volume: %{y:,.0f} tons<br>Share: %{text}<br>${pLbl}: %{customdata[0]} | YoY: %{customdata[1]}<extra></extra>`
-    : `<b>%{x}</b><br>Volume: %{y:,.0f} tons<br>Share: %{text}<br>YoY: %{customdata[1]}<extra></extra>`;
+    ? `<b>%{customdata[2]}</b><br>Volume: %{y:,.0f} tons<br>Share: %{text}<br>${pLbl}: %{customdata[0]} | YoY: %{customdata[1]}<extra></extra>`
+    : `<b>%{customdata[2]}</b><br>Volume: %{y:,.0f} tons<br>Share: %{text}<br>YoY: %{customdata[1]}<extra></extra>`;
 
   Plotly.newPlot(divId, [{
     type: "bar",
-    x: barObj.x,
+    x: xShort,
     y: barObj.y,
     text: barObj.pcts,
     customdata: customData,
@@ -746,25 +783,26 @@ function renderHalfBar(divId, barObj, barColor, yMax, showYAxis, prevLabel) {
     cliponaxis: false,
     width: 0.56,
     marker: { color: barColor },
-    textfont: { size: 10.5, color: "#111827", family: "Carlito, Inter, sans-serif" },
+    textfont: { size: 12, color: "#111827", family: "Inter, Sarabun, sans-serif" },
     hovertemplate: hoverTemplate
   }], {
     showlegend: false,
-    margin: { t: 22, b: 56, l: showYAxis ? 46 : 6, r: 6 },
+    margin: { t: 26, b: 86, l: showYAxis ? 56 : 8, r: 8 },
     yaxis: {
       range: [0, yMax],
       showticklabels: showYAxis,
       tickformat: ",d",
-      tickfont: { size: 9.5, color: "#334155" },
+      tickfont: { size: 11, color: "#334155", family: "Inter, sans-serif" },
       showgrid: true,
-      gridcolor: "#DCD9D0",
+      gridcolor: "#DCE2EC",
       zeroline: true,
       zerolinecolor: "#94A3B8",
-      title: showYAxis ? { text: "ton", font: { size: 10, color: "#334155" }, standoff: 2 } : undefined
+      title: showYAxis ? { text: "ton", font: { size: 11.5, color: "#334155", family: "Inter, sans-serif" }, standoff: 4 } : undefined
     },
     xaxis: {
-      tickangle: -40,
-      tickfont: { size: 10, color: "#111827", family: "Carlito, Inter, sans-serif" },
+      tickangle: -38,
+      tickfont: { size: 11.5, color: "#111827", family: "Inter, Sarabun, sans-serif" },
+      automargin: true,
       fixedrange: true
     },
     paper_bgcolor: "transparent",
@@ -774,7 +812,6 @@ function renderHalfBar(divId, barObj, barColor, yMax, showYAxis, prevLabel) {
 
 function renderAll() {
   const spec = getPeriodSpec();
-  document.getElementById("pubIssueDate").textContent = currentPeriodTitle;
   document.getElementById("secCountryTitle").textContent = `1. % Trade Distribution by Country (${currentPeriodTitle})`;
   document.getElementById("secRegionTitle").textContent = `2. % Trade Distribution by Region (${currentPeriodTitle})`;
   document.getElementById("secPoly8Title").textContent = `3. Trade Volumes by Country (${currentPeriodTitle})`;
@@ -790,9 +827,9 @@ function renderAll() {
       };
   const yoy = aggregateYMs(spec.yoyYMs);
 
-  // 1. Country Donuts
-  const cImpSlices = buildDonutSlices(cur.impCountry, cur.impTotal, 6);
-  const cExpSlices = buildDonutSlices(cur.expCountry, cur.expTotal, 6);
+  // 1. Country Donuts (Top 10 + Others)
+  const cImpSlices = buildDonutSlices(cur.impCountry, cur.impTotal, 10);
+  const cExpSlices = buildDonutSlices(cur.expCountry, cur.expTotal, 10);
   renderDonut("donutCountryImp", cImpSlices);
   renderDonut("donutCountryExp", cExpSlices);
 
@@ -810,9 +847,9 @@ function renderAll() {
     `<div class="tot-line">Total Export Volume: ${Math.round(cur.expTotal).toLocaleString("en-US")} tons</div>` +
     `<div class="trend-line">${cExpTrend}</div>`;
 
-  // 2. Region Donuts (Standardized 'region' column, no table)
-  const rImpSlices = buildDonutSlices(cur.impReg, cur.impTotal, 7);
-  const rExpSlices = buildDonutSlices(cur.expReg, cur.expTotal, 7);
+  // 2. Region Donuts (Top 5 + Others)
+  const rImpSlices = buildDonutSlices(cur.impReg, cur.impTotal, 5);
+  const rExpSlices = buildDonutSlices(cur.expReg, cur.expTotal, 5);
   renderDonut("donutRegionImp", rImpSlices);
   renderDonut("donutRegionExp", rExpSlices);
 
@@ -862,8 +899,8 @@ function renderAll() {
     document.getElementById(`hdrExp_${idx}`).innerHTML =
       `<strong>Export</strong> ${expKT} kton<div class="poly-half-trend">${expTrendStr}</div>`;
 
-    renderHalfBar(`barImp_${idx}`, impBarsAll[idx], "#C5972C", yCeiling, true, spec.prevLabel);
-    renderHalfBar(`barExp_${idx}`, expBarsAll[idx], "#836953", yCeiling, false, spec.prevLabel);
+    renderHalfBar(`barImp_${idx}`, impBarsAll[idx], "#2A2F7A", yCeiling, true, spec.prevLabel);
+    renderHalfBar(`barExp_${idx}`, expBarsAll[idx], "#4EB857", yCeiling, false, spec.prevLabel);
 
     poly8ExportRows.push({
       polymer: pName,
@@ -890,16 +927,16 @@ function exportCSV() {
     `PEIT FOCUS - Major Polymers Overview (${currentPeriodTitle})`,
     "",
     "SECTION 1: 8 MAJOR POLYMERS SUMMARY (TONS)",
-    "Polymer,Import Volume (t),Import Prev,Import YoY,Export Volume (t),Export Prev,Export YoY"
+    "Polymer,Import Volume (ton),Import Prev,Import YoY,Export Volume (ton),Export Prev,Export YoY"
   ];
   exportSnapshot.poly8Rows.forEach(r => {
     lines.push(`"${r.polymer}",${r.imp_tons},"${r.imp_prev}","${r.imp_yoy}",${r.exp_tons},"${r.exp_prev}","${r.exp_yoy}"`);
   });
 
-  lines.push("", "SECTION 2: REGION DISTRIBUTION - IMPORT", "Region,Volume (t),Share (%)");
+  lines.push("", "SECTION 2: REGION DISTRIBUTION - IMPORT", "Region,Volume (ton),Share (%)");
   exportSnapshot.regionImp.forEach(r => lines.push(`"${r.name}",${Math.round(r.tons)},${r.share.toFixed(2)}%`));
 
-  lines.push("", "SECTION 3: REGION DISTRIBUTION - EXPORT", "Region,Volume (t),Share (%)");
+  lines.push("", "SECTION 3: REGION DISTRIBUTION - EXPORT", "Region,Volume (ton),Share (%)");
   exportSnapshot.regionExp.forEach(r => lines.push(`"${r.name}",${Math.round(r.tons)},${r.share.toFixed(2)}%`));
 
   const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
@@ -915,16 +952,16 @@ function exportExcel() {
 
   const p8Data = [
     [`8 Major Polymers Trade Summary (${currentPeriodTitle})`],
-    ["Polymer", "Import Volume (t)", "Import Prev", "Import YoY", "Export Volume (t)", "Export Prev", "Export YoY"],
+    ["Polymer", "Import Volume (ton)", "Import Prev", "Import YoY", "Export Volume (ton)", "Export Prev", "Export YoY"],
     ...exportSnapshot.poly8Rows.map(r => [r.polymer, r.imp_tons, r.imp_prev, r.imp_yoy, r.exp_tons, r.exp_prev, r.exp_yoy])
   ];
   const ws1 = XLSX.utils.aoa_to_sheet(p8Data);
-  ws1["!cols"] = [{ wch: 16 }, { wch: 16 }, { wch: 12 }, { wch: 12 }, { wch: 16 }, { wch: 12 }, { wch: 12 }];
+  ws1["!cols"] = [{ wch: 16 }, { wch: 18 }, { wch: 12 }, { wch: 12 }, { wch: 18 }, { wch: 12 }, { wch: 12 }];
   XLSX.utils.book_append_sheet(wb, ws1, "8_Major_Polymers");
 
   const regData = [
     [`Region Trade Distribution (${currentPeriodTitle})`],
-    ["Direction", "Region", "Volume (t)", "Share (%)"],
+    ["Direction", "Region", "Volume (ton)", "Share (%)"],
     ...exportSnapshot.regionImp.map(r => ["Import", r.name, Math.round(r.tons), +(r.share.toFixed(2))]),
     ...exportSnapshot.regionExp.map(r => ["Export", r.name, Math.round(r.tons), +(r.share.toFixed(2))])
   ];
@@ -934,7 +971,7 @@ function exportExcel() {
 
   const ctryData = [
     [`Country Trade Distribution (${currentPeriodTitle})`],
-    ["Direction", "Country", "Volume (t)", "Share (%)"],
+    ["Direction", "Country", "Volume (ton)", "Share (%)"],
     ...exportSnapshot.countryImp.map(r => ["Import", r.name, Math.round(r.tons), +(r.share.toFixed(2))]),
     ...exportSnapshot.countryExp.map(r => ["Export", r.name, Math.round(r.tons), +(r.share.toFixed(2))])
   ];
