@@ -721,7 +721,7 @@ function buildTopNWithOthers(mapObj, topN, prevMapObj, hasPrev, yoyMapObj, hasYo
   return { total, list: result };
 }
 
-// ล็อกขนาดวงกลม Import และ Export ให้เท่ากันเป๊ะด้วย domain คงที่ (ไม่ใช้ automargin ที่ทำให้ขนาดแกว่ง)
+// ล็อกขนาดวงกลม Import และ Export ให้เท่ากันเป๊ะด้วย Fixed Domain และซ่อนป้ายชื่อชิ้นเล็ก < 1.5%
 function plotDonut(divId, itemsList, prevLabel) {
   if (!itemsList || itemsList.length === 0) {
     Plotly.newPlot(divId, [], {
@@ -734,7 +734,7 @@ function plotDonut(divId, itemsList, prevLabel) {
   const labels = itemsList.map(x => x.name);
   const values = itemsList.map(x => x.val);
   const colors = itemsList.map((x, i) => x.name === "Others" ? "#A49382" : PEIT_DONUT_PALETTE[i % PEIT_DONUT_PALETTE.length]);
-  const textLabels = itemsList.map(x => `${x.name}<br>${Math.round(x.share)}%`);
+  const textLabels = itemsList.map(x => x.share >= 1.5 ? `${x.name}<br>${Math.round(x.share)}%` : "");
   const customData = itemsList.map(x => [
     prevLabel ? `${prevLabel}: ${x.prevTxt} | YoY: ${x.yoyTxt}` : `YoY: ${x.yoyTxt}`
   ]);
@@ -742,7 +742,7 @@ function plotDonut(divId, itemsList, prevLabel) {
   Plotly.newPlot(divId, [{
     type: "pie",
     hole: 0.46,
-    domain: { x: [0.16, 0.84], y: [0.14, 0.86] },
+    domain: { x: [0.18, 0.82], y: [0.10, 0.82] },
     labels: labels,
     values: values,
     text: textLabels,
@@ -758,7 +758,7 @@ function plotDonut(divId, itemsList, prevLabel) {
     textfont: { size: 11.5, family: "Carlito, Inter, sans-serif", color: "#1E293B" }
   }], {
     showlegend: false,
-    margin: { t: 12, b: 12, l: 12, r: 12 },
+    margin: { t: 16, b: 12, l: 12, r: 12 },
     paper_bgcolor: "transparent"
   }, { responsive: true, displayModeBar: false });
 }
@@ -812,26 +812,33 @@ function renderAll() {
   document.getElementById("trendCountryImp").innerHTML = `${impPrevStr}YoY: ${formatTrendObj(cur.totImp, yoy.totImp, yoy.hasData).html}`;
   document.getElementById("trendCountryExp").innerHTML = `${expPrevStr}YoY: ${formatTrendObj(cur.totExp, yoy.totExp, yoy.hasData).html}`;
 
-  // 2. Continent / Sub-Region Donuts + Breakdown Tables with % MoM & % YoY
-  const rContImp = buildTopNWithOthers(cur.contImp, 8, prev.contImp, prev.hasData, yoy.contImp, yoy.hasData);
-  const rContExp = buildTopNWithOthers(cur.contExp, 8, prev.contExp, prev.hasData, yoy.contExp, yoy.hasData);
-  const rSubImp = buildTopNWithOthers(cur.subImp, 12, prev.subImp, prev.hasData, yoy.subImp, yoy.hasData);
-  const rSubExp = buildTopNWithOthers(cur.subExp, 12, prev.subExp, prev.hasData, yoy.subExp, yoy.hasData);
+  // 2. Continent / Sub-Region Donuts (ยุบชิ้นเล็กเกิน Top 6-7 เข้า Others บนกราฟ แต่ตารางโชว์ครบ)
+  const rContImpChart = buildTopNWithOthers(cur.contImp, 6, prev.contImp, prev.hasData, yoy.contImp, yoy.hasData);
+  const rContExpChart = buildTopNWithOthers(cur.contExp, 6, prev.contExp, prev.hasData, yoy.contExp, yoy.hasData);
+  const rSubImpChart = buildTopNWithOthers(cur.subImp, 7, prev.subImp, prev.hasData, yoy.subImp, yoy.hasData);
+  const rSubExpChart = buildTopNWithOthers(cur.subExp, 7, prev.subExp, prev.hasData, yoy.subExp, yoy.hasData);
 
-  exportSnapshot.regionContImp = rContImp.list;
-  exportSnapshot.regionContExp = rContExp.list;
-  exportSnapshot.regionSubImp = rSubImp.list;
-  exportSnapshot.regionSubExp = rSubExp.list;
+  const rContImpFull = buildTopNWithOthers(cur.contImp, 20, prev.contImp, prev.hasData, yoy.contImp, yoy.hasData);
+  const rContExpFull = buildTopNWithOthers(cur.contExp, 20, prev.contExp, prev.hasData, yoy.contExp, yoy.hasData);
+  const rSubImpFull = buildTopNWithOthers(cur.subImp, 25, prev.subImp, prev.hasData, yoy.subImp, yoy.hasData);
+  const rSubExpFull = buildTopNWithOthers(cur.subExp, 25, prev.subExp, prev.hasData, yoy.subExp, yoy.hasData);
 
-  const activeRegImp = regionLevel === "continent" ? rContImp.list : rSubImp.list;
-  const activeRegExp = regionLevel === "continent" ? rContExp.list : rSubExp.list;
+  exportSnapshot.regionContImp = rContImpFull.list;
+  exportSnapshot.regionContExp = rContExpFull.list;
+  exportSnapshot.regionSubImp = rSubImpFull.list;
+  exportSnapshot.regionSubExp = rSubExpFull.list;
+
+  const activeRegImpChart = regionLevel === "continent" ? rContImpChart.list : rSubImpChart.list;
+  const activeRegExpChart = regionLevel === "continent" ? rContExpChart.list : rSubExpChart.list;
+  const activeRegImpTable = regionLevel === "continent" ? rContImpFull.list : rSubImpFull.list;
+  const activeRegExpTable = regionLevel === "continent" ? rContExpFull.list : rSubExpFull.list;
   const levelText = regionLevel === "continent" ? "Continent" : "Sub-Region";
 
-  plotDonut("chartRegionImp", activeRegImp, hasPrevMode ? prevLabel : "");
-  plotDonut("chartRegionExp", activeRegExp, hasPrevMode ? prevLabel : "");
+  plotDonut("chartRegionImp", activeRegImpChart, hasPrevMode ? prevLabel : "");
+  plotDonut("chartRegionExp", activeRegExpChart, hasPrevMode ? prevLabel : "");
 
-  renderRegionMiniTable("tbodyRegImp", "thRegNameImp", "thRegPrevImp", activeRegImp, levelText, prevColHeader);
-  renderRegionMiniTable("tbodyRegExp", "thRegNameExp", "thRegPrevExp", activeRegExp, levelText, prevColHeader);
+  renderRegionMiniTable("tbodyRegImp", "thRegNameImp", "thRegPrevImp", activeRegImpTable, levelText, prevColHeader);
+  renderRegionMiniTable("tbodyRegExp", "thRegNameExp", "thRegPrevExp", activeRegExpTable, levelText, prevColHeader);
 
   document.getElementById("totRegionImp").textContent = `Total Import Volume: ${Math.round(cur.totImp).toLocaleString("en-US")} tons`;
   document.getElementById("totRegionExp").textContent = `Total Export Volume: ${Math.round(cur.totExp).toLocaleString("en-US")} tons`;
