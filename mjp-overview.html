@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PEIT FOCUS | Major Polymers Trade Charts</title>
+  <title>PEIT FOCUS | Major Polymers Trade Overview</title>
   <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
@@ -192,35 +192,54 @@
     .trend-down { color: #C00000; }
     .trend-flat { color: #64748B; }
 
-    /* 8-Polymer Grid (2 columns x 4 rows) */
+    /* Section 3: 8-Polymer Grid (2 columns x 4 rows, Import left + Export right per card) */
     .poly8-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 16px;
+      gap: 18px 20px;
     }
-    @media (max-width: 960px) {
+    @media (max-width: 1024px) {
       .poly8-grid { grid-template-columns: 1fr; }
     }
     .poly-card {
       background: #FFFFFF;
       border: 1px solid #CBD5E1;
       border-radius: 6px;
-      padding: 10px 12px 6px;
+      padding: 10px 10px 6px;
     }
-    .poly-card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .poly-card-title {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #111827;
       margin-bottom: 4px;
     }
-    .poly-name {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: #1F497D;
+    .poly-split {
+      display: grid;
+      grid-template-columns: 1.14fr 1fr;
+      gap: 4px;
+      align-items: stretch;
     }
-    .poly-badges {
-      font-size: 11px;
-      color: #475569;
+    .poly-half {
+      position: relative;
+      background: #EFEDE8;
+      border-radius: 3px;
+      padding-top: 4px;
+    }
+    .poly-half-hdr {
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.25;
+      color: #111827;
+      margin-bottom: -4px;
+      position: relative;
+      z-index: 2;
+    }
+    .poly-half-hdr strong { font-weight: 700; font-size: 12.5px; }
+    .poly-half-trend {
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-top: 1px;
     }
 
     .pub-footnotes {
@@ -289,7 +308,7 @@
     <div id="pubIssueDate">PEIT FOCUS Statistics</div>
   </div>
 
-  <div class="pub-main-title" id="mainPageTitle">Major Polymers Trade Overview (LDPE, LLDPE, HDPE, PP, PS & EPS, ABS & SAN, PVC, PET)</div>
+  <div class="pub-main-title" id="mainPageTitle">Major Polymers Trade Overview</div>
 
   <!-- SECTION 1: % TRADE DISTRIBUTION BY COUNTRY -->
   <div class="sec-block">
@@ -299,18 +318,18 @@
     <div class="dual-grid">
       <div class="chart-box">
         <div class="chart-box-title">Import</div>
-        <div id="donutCountryImp" style="height:285px;"></div>
+        <div id="donutCountryImp" style="height:290px;"></div>
         <div class="donut-summary-box" id="sumCountryImp"></div>
       </div>
       <div class="chart-box">
         <div class="chart-box-title">Export</div>
-        <div id="donutCountryExp" style="height:285px;"></div>
+        <div id="donutCountryExp" style="height:290px;"></div>
         <div class="donut-summary-box" id="sumCountryExp"></div>
       </div>
     </div>
   </div>
 
-  <!-- SECTION 2: % TRADE DISTRIBUTION BY REGION (STANDARDIZED 'region' COLUMN, NO TABLE) -->
+  <!-- SECTION 2: % TRADE DISTRIBUTION BY REGION -->
   <div class="sec-block">
     <div class="sec-header">
       <div class="sec-title" id="secRegionTitle">2. % Trade Distribution by Region</div>
@@ -318,25 +337,25 @@
     <div class="dual-grid">
       <div class="chart-box">
         <div class="chart-box-title">Import</div>
-        <div id="donutRegionImp" style="height:285px;"></div>
+        <div id="donutRegionImp" style="height:290px;"></div>
         <div class="donut-summary-box" id="sumRegionImp"></div>
       </div>
       <div class="chart-box">
         <div class="chart-box-title">Export</div>
-        <div id="donutRegionExp" style="height:285px;"></div>
+        <div id="donutRegionExp" style="height:290px;"></div>
         <div class="donut-summary-box" id="sumRegionExp"></div>
       </div>
     </div>
   </div>
 
-  <!-- SECTION 3: TRADE VOLUME OF 8 MAJOR POLYMERS -->
+  <!-- SECTION 3: TRADE VOLUMES BY COUNTRY (8 MAJOR POLYMERS - TOP 5 + OTHERS) -->
   <div class="sec-block">
     <div class="sec-header">
-      <div class="sec-title" id="secPoly8Title">3. Trade Volume of 8 Major Polymers (Thousand Tons)</div>
+      <div class="sec-title" id="secPoly8Title">3. Trade Volumes by Country</div>
       <div style="font-size:12px; color:#475569;">
         <span style="display:inline-block; width:12px; height:12px; background:#C5972C; vertical-align:middle; border-radius:2px;"></span> <strong>Import</strong>
         &nbsp;&nbsp;
-        <span style="display:inline-block; width:12px; height:12px; background:#7F9366; vertical-align:middle; border-radius:2px;"></span> <strong>Export</strong>
+        <span style="display:inline-block; width:12px; height:12px; background:#836953; vertical-align:middle; border-radius:2px;"></span> <strong>Export</strong>
       </div>
     </div>
     <div class="poly8-grid" id="poly8Container"></div>
@@ -405,11 +424,17 @@ function init() {
     const card = document.createElement("div");
     card.className = "poly-card";
     card.innerHTML = `
-      <div class="poly-card-head">
-        <span class="poly-name">${name}</span>
-        <span class="poly-badges" id="polyBadge_${idx}"></span>
+      <div class="poly-card-title">${name}</div>
+      <div class="poly-split">
+        <div class="poly-half">
+          <div class="poly-half-hdr" id="hdrImp_${idx}"></div>
+          <div id="barImp_${idx}" style="height:225px;"></div>
+        </div>
+        <div class="poly-half">
+          <div class="poly-half-hdr" id="hdrExp_${idx}"></div>
+          <div id="barExp_${idx}" style="height:225px;"></div>
+        </div>
       </div>
-      <div id="polyChart_${idx}" style="height:175px;"></div>
     `;
     p8Box.appendChild(card);
   });
@@ -475,7 +500,6 @@ function getPeriodSpec() {
 
   let curYMs = [], prevYMs = [], yoyYMs = [];
   let prevLabel = "MoM";
-  let barBars = [];
 
   if (currentMode === "monthly") {
     const m = subVal;
@@ -490,12 +514,6 @@ function getPeriodSpec() {
     yoyYMs = [ymYoy];
     currentPeriodTitle = `${MONTH_FULL[m]} ${yr}`;
     prevLabel = "MoM";
-
-    barBars = [
-      { label: `${MONTH_SHORT[m]} ${String(yr - 1).slice(-2)}`, yms: [ymYoy] },
-      { label: `${MONTH_SHORT[pm]} ${String(py).slice(-2)}`, yms: [ymPrev] },
-      { label: `${MONTH_SHORT[m]} ${String(yr).slice(-2)}`, yms: [ymCur] }
-    ];
   } else if (currentMode === "quarterly") {
     const q = subVal;
     const qMonths = [(q - 1) * 3 + 1, (q - 1) * 3 + 2, (q - 1) * 3 + 3];
@@ -509,12 +527,6 @@ function getPeriodSpec() {
 
     currentPeriodTitle = `Q${q} ${yr} (${MONTH_SHORT[qMonths[0]]}–${MONTH_SHORT[qMonths[2]]})`;
     prevLabel = "QoQ";
-
-    barBars = [
-      { label: `Q${q} ${String(yr - 1).slice(-2)}`, yms: yoyYMs },
-      { label: `Q${pq} ${String(py).slice(-2)}`, yms: prevYMs },
-      { label: `Q${q} ${String(yr).slice(-2)}`, yms: curYMs }
-    ];
   } else if (currentMode === "ytd") {
     const m = subVal;
     const ymPrevYear = [];
@@ -527,17 +539,6 @@ function getPeriodSpec() {
     yoyYMs = ymPrevYear;
     currentPeriodTitle = m === 1 ? `YTD Jan ${yr}` : `YTD Jan–${MONTH_SHORT[m]} ${yr}`;
     prevLabel = null;
-
-    [yr - 2, yr - 1, yr].forEach(yItem => {
-      const list = [];
-      for (let i = 1; i <= m; i++) {
-        const s = `${yItem}-${String(i).padStart(2, "0")}`;
-        if (availSet.has(s)) list.push(s);
-      }
-      if (list.length > 0) {
-        barBars.push({ label: `Jan–${MONTH_SHORT[m]} ${String(yItem).slice(-2)}`, yms: list });
-      }
-    });
   } else {
     const monthsInYr = PAYLOAD.ym_list.filter(x => x.y === yr).map(x => x.m);
     curYMs = monthsInYr.map(m => `${yr}-${String(m).padStart(2, "0")}`);
@@ -545,17 +546,9 @@ function getPeriodSpec() {
     const maxM = monthsInYr.length > 0 ? Math.max(...monthsInYr) : 12;
     currentPeriodTitle = maxM === 12 ? `Full Year ${yr}` : `Annual ${yr} (Jan–${MONTH_SHORT[maxM]})`;
     prevLabel = null;
-
-    PAYLOAD.years.forEach(yItem => {
-      const ms = PAYLOAD.ym_list.filter(x => x.y === yItem).map(x => x.m);
-      const list = ms.map(m => `${yItem}-${String(m).padStart(2, "0")}`);
-      const mMax = ms.length > 0 ? Math.max(...ms) : 12;
-      const lbl = mMax === 12 ? `${yItem}` : `${yItem} (Jan–${MONTH_SHORT[mMax]})`;
-      barBars.push({ label: lbl, yms: list });
-    });
   }
 
-  return { curYMs, prevYMs, yoyYMs, prevLabel, barBars };
+  return { curYMs, prevYMs, yoyYMs, prevLabel };
 }
 
 function aggregateYMs(ymArray) {
@@ -565,6 +558,8 @@ function aggregateYMs(ymArray) {
   const expReg = {};
   const impPoly = new Array(8).fill(0);
   const expPoly = new Array(8).fill(0);
+  const impPolyCountry = Array.from({ length: 8 }, () => ({}));
+  const expPolyCountry = Array.from({ length: 8 }, () => ({}));
   let impTotal = 0, expTotal = 0;
   let hasData = false;
 
@@ -582,17 +577,23 @@ function aggregateYMs(ymArray) {
           impPoly[pIdx] += tons;
           impCountry[cName] = (impCountry[cName] || 0) + tons;
           impReg[rName] = (impReg[rName] || 0) + tons;
+          impPolyCountry[pIdx][cName] = (impPolyCountry[pIdx][cName] || 0) + tons;
         } else {
           expTotal += tons;
           expPoly[pIdx] += tons;
           expCountry[cName] = (expCountry[cName] || 0) + tons;
           expReg[rName] = (expReg[rName] || 0) + tons;
+          expPolyCountry[pIdx][cName] = (expPolyCountry[pIdx][cName] || 0) + tons;
         }
       }
     }
   });
 
-  return { hasData, impCountry, expCountry, impReg, expReg, impPoly, expPoly, impTotal, expTotal };
+  return {
+    hasData, impCountry, expCountry, impReg, expReg,
+    impPoly, expPoly, impPolyCountry, expPolyCountry,
+    impTotal, expTotal
+  };
 }
 
 function formatPctHtml(curVal, baseVal, hasBase) {
@@ -651,16 +652,18 @@ function buildDonutSlices(valMap, totalVal, topN = 6) {
   };
 }
 
+// ล็อกขนาดและ margins เท่ากันทุกวง เพื่อให้กราฟโดนัททั้ง 4 วงมีขนาดเท่ากันเป๊ะ
 function renderDonut(divId, slicesObj) {
   Plotly.newPlot(divId, [{
     type: "pie",
     hole: 0.48,
+    domain: { x: [0.14, 0.86], y: [0.06, 0.94] },
     labels: slicesObj.labels,
     values: slicesObj.values,
     text: slicesObj.textLabels,
     textinfo: "text",
     textposition: "outside",
-    automargin: true,
+    automargin: false,
     sort: false,
     direction: "clockwise",
     marker: {
@@ -671,7 +674,99 @@ function renderDonut(divId, slicesObj) {
     hovertemplate: "<b>%{label}</b><br>Volume: %{value:,.0f} tons<br>Share: %{percent}<extra></extra>"
   }], {
     showlegend: false,
-    margin: { t: 26, b: 26, l: 38, r: 38 },
+    margin: { t: 28, b: 28, l: 82, r: 82 },
+    paper_bgcolor: "transparent",
+    plot_bgcolor: "transparent"
+  }, { responsive: true, displayModeBar: false });
+}
+
+// สร้างข้อมูล Top 5 + Others สำหรับกราฟแท่ง Section 3 พร้อมคำนวณ MoM/QoQ และ YoY รายประเทศ
+function buildTop5BarsWithTrend(cMapCur, cMapPrev, hasPrev, cMapYoy, hasYoy, totTons) {
+  const entries = Object.entries(cMapCur)
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1]);
+
+  if (entries.length === 0 || totTons <= 0) {
+    return { x: ["No Data"], y: [0], pcts: [""], momTexts: ["-"], yoyTexts: ["-"] };
+  }
+
+  const nonOthers = entries.filter(([k]) => k !== "Others");
+  let othersVal = cMapCur["Others"] || 0;
+  let othersPrev = hasPrev ? (cMapPrev["Others"] || 0) : 0;
+  let othersYoy = hasYoy ? (cMapYoy["Others"] || 0) : 0;
+
+  const top5 = nonOthers.slice(0, 5);
+  nonOthers.slice(5).forEach(([k, v]) => {
+    othersVal += v;
+    if (hasPrev) othersPrev += (cMapPrev[k] || 0);
+    if (hasYoy) othersYoy += (cMapYoy[k] || 0);
+  });
+
+  const bars = top5.map(([k, v]) => ({
+    label: k,
+    tons: v,
+    pctText: `${Math.round((v / totTons) * 100)}%`,
+    momText: hasPrev ? formatPctPlain(v, cMapPrev[k] || 0, true) : "-",
+    yoyText: hasYoy ? formatPctPlain(v, cMapYoy[k] || 0, true) : "-"
+  }));
+
+  if (othersVal > 0) {
+    bars.push({
+      label: "Others",
+      tons: othersVal,
+      pctText: `${Math.round((othersVal / totTons) * 100)}%`,
+      momText: hasPrev ? formatPctPlain(othersVal, othersPrev, true) : "-",
+      yoyText: hasYoy ? formatPctPlain(othersVal, othersYoy, true) : "-"
+    });
+  }
+
+  return {
+    x: bars.map(b => b.label),
+    y: bars.map(b => b.tons),
+    pcts: bars.map(b => b.pctText),
+    momTexts: bars.map(b => b.momText),
+    yoyTexts: bars.map(b => b.yoyText)
+  };
+}
+
+function renderHalfBar(divId, barObj, barColor, yMax, showYAxis, prevLabel) {
+  const customData = barObj.momTexts.map((mTxt, i) => [mTxt, barObj.yoyTexts[i]]);
+  const pLbl = prevLabel || "Prev";
+  const hoverTemplate = prevLabel
+    ? `<b>%{x}</b><br>Volume: %{y:,.0f} tons<br>Share: %{text}<br>${pLbl}: %{customdata[0]} | YoY: %{customdata[1]}<extra></extra>`
+    : `<b>%{x}</b><br>Volume: %{y:,.0f} tons<br>Share: %{text}<br>YoY: %{customdata[1]}<extra></extra>`;
+
+  Plotly.newPlot(divId, [{
+    type: "bar",
+    x: barObj.x,
+    y: barObj.y,
+    text: barObj.pcts,
+    customdata: customData,
+    textposition: "outside",
+    cliponaxis: false,
+    width: 0.56,
+    marker: { color: barColor },
+    textfont: { size: 10.5, color: "#111827", family: "Carlito, Inter, sans-serif" },
+    hovertemplate: hoverTemplate
+  }], {
+    showlegend: false,
+    margin: { t: 22, b: 56, l: showYAxis ? 46 : 6, r: 6 },
+    yaxis: {
+      range: [0, yMax],
+      showticklabels: showYAxis,
+      tickformat: ",d",
+      tickfont: { size: 9.5, color: "#334155" },
+      showgrid: true,
+      gridcolor: "#DCD9D0",
+      zeroline: true,
+      zerolinecolor: "#94A3B8",
+      title: showYAxis ? { text: "ton", font: { size: 10, color: "#334155" }, standoff: 2 } : undefined
+    },
+    xaxis: {
+      tickangle: -40,
+      tickfont: { size: 10, color: "#111827", family: "Carlito, Inter, sans-serif" },
+      fixedrange: true
+    },
     paper_bgcolor: "transparent",
     plot_bgcolor: "transparent"
   }, { responsive: true, displayModeBar: false });
@@ -682,10 +777,17 @@ function renderAll() {
   document.getElementById("pubIssueDate").textContent = currentPeriodTitle;
   document.getElementById("secCountryTitle").textContent = `1. % Trade Distribution by Country (${currentPeriodTitle})`;
   document.getElementById("secRegionTitle").textContent = `2. % Trade Distribution by Region (${currentPeriodTitle})`;
-  document.getElementById("secPoly8Title").textContent = `3. Trade Volume of 8 Major Polymers (${currentPeriodTitle} | Thousand Tons)`;
+  document.getElementById("secPoly8Title").textContent = `3. Trade Volumes by Country (${currentPeriodTitle})`;
 
   const cur = aggregateYMs(spec.curYMs);
-  const prev = spec.prevLabel ? aggregateYMs(spec.prevYMs) : { hasData: false, impCountry: {}, expCountry: {}, impReg: {}, expReg: {}, impTotal: 0, expTotal: 0 };
+  const prev = spec.prevLabel
+    ? aggregateYMs(spec.prevYMs)
+    : {
+        hasData: false, impTotal: 0, expTotal: 0,
+        impPoly: new Array(8).fill(0), expPoly: new Array(8).fill(0),
+        impPolyCountry: Array.from({ length: 8 }, () => ({})),
+        expPolyCountry: Array.from({ length: 8 }, () => ({}))
+      };
   const yoy = aggregateYMs(spec.yoyYMs);
 
   // 1. Country Donuts
@@ -708,7 +810,7 @@ function renderAll() {
     `<div class="tot-line">Total Export Volume: ${Math.round(cur.expTotal).toLocaleString("en-US")} tons</div>` +
     `<div class="trend-line">${cExpTrend}</div>`;
 
-  // 2. Region Donuts (Standardized 'region' column only, no table)
+  // 2. Region Donuts (Standardized 'region' column, no table)
   const rImpSlices = buildDonutSlices(cur.impReg, cur.impTotal, 7);
   const rExpSlices = buildDonutSlices(cur.expReg, cur.expTotal, 7);
   renderDonut("donutRegionImp", rImpSlices);
@@ -721,77 +823,56 @@ function renderAll() {
     `<div class="tot-line">Total Export Volume: ${Math.round(cur.expTotal).toLocaleString("en-US")} tons</div>` +
     `<div class="trend-line">${cExpTrend}</div>`;
 
-  // 3. 8 Major Polymers Bar Charts
-  const barAggs = spec.barBars.map(b => ({ label: b.label, data: aggregateYMs(b.yms) }));
+  // 3. 8 Major Polymers — Top 5 Countries + Others (With MoM/QoQ & YoY)
+  const impBarsAll = [];
+  const expBarsAll = [];
+  let globalMaxBar = 10000;
+
+  POLY_NAMES.forEach((_, idx) => {
+    const bImp = buildTop5BarsWithTrend(
+      cur.impPolyCountry[idx], prev.impPolyCountry[idx], prev.hasData,
+      yoy.impPolyCountry[idx], yoy.hasData, cur.impPoly[idx]
+    );
+    const bExp = buildTop5BarsWithTrend(
+      cur.expPolyCountry[idx], prev.expPolyCountry[idx], prev.hasData,
+      yoy.expPolyCountry[idx], yoy.hasData, cur.expPoly[idx]
+    );
+    impBarsAll.push(bImp);
+    expBarsAll.push(bExp);
+    globalMaxBar = Math.max(globalMaxBar, ...bImp.y, ...bExp.y);
+  });
+
+  const yCeiling = Math.ceil((globalMaxBar * 1.18) / 10000) * 10000;
   const poly8ExportRows = [];
 
   POLY_NAMES.forEach((pName, idx) => {
-    const xLabels = barAggs.map(b => b.label);
-    const impKT = barAggs.map(b => +(b.data.impPoly[idx] / 1000).toFixed(1));
-    const expKT = barAggs.map(b => +(b.data.expPoly[idx] / 1000).toFixed(1));
+    const impKT = (cur.impPoly[idx] / 1000).toFixed(1);
+    const expKT = (cur.expPoly[idx] / 1000).toFixed(1);
 
-    const maxVal = Math.max(...impKT, ...expKT, 1);
+    const impTrendStr = spec.prevLabel
+      ? `${spec.prevLabel}: ${formatPctHtml(cur.impPoly[idx], prev.impPoly[idx], prev.hasData)} | YoY: ${formatPctHtml(cur.impPoly[idx], yoy.impPoly[idx], yoy.hasData)}`
+      : `YoY: ${formatPctHtml(cur.impPoly[idx], yoy.impPoly[idx], yoy.hasData)}`;
 
-    Plotly.newPlot(`polyChart_${idx}`, [
-      {
-        name: "Import",
-        type: "bar",
-        x: xLabels,
-        y: impKT,
-        text: impKT.map(v => v.toFixed(1)),
-        textposition: "outside",
-        cliponaxis: false,
-        marker: { color: "#C5972C" },
-        textfont: { size: 11, color: "#111827" },
-        hovertemplate: `${pName} Import (%{x}): %{y:.1f}k tons<extra></extra>`
-      },
-      {
-        name: "Export",
-        type: "bar",
-        x: xLabels,
-        y: expKT,
-        text: expKT.map(v => v.toFixed(1)),
-        textposition: "outside",
-        cliponaxis: false,
-        marker: { color: "#7F9366" },
-        textfont: { size: 11, color: "#111827" },
-        hovertemplate: `${pName} Export (%{x}): %{y:.1f}k tons<extra></extra>`
-      }
-    ], {
-      barmode: "group",
-      bargap: 0.28,
-      bargroupgap: 0.08,
-      showlegend: false,
-      margin: { t: 22, b: 26, l: 28, r: 10 },
-      yaxis: {
-        range: [0, maxVal * 1.28],
-        showgrid: true,
-        gridcolor: "#E2E8F0",
-        zeroline: true,
-        zerolinecolor: "#94A3B8",
-        tickfont: { size: 10, color: "#64748B" }
-      },
-      xaxis: {
-        tickfont: { size: 11, color: "#1E293B" }
-      },
-      paper_bgcolor: "transparent",
-      plot_bgcolor: "transparent"
-    }, { responsive: true, displayModeBar: false });
+    const expTrendStr = spec.prevLabel
+      ? `${spec.prevLabel}: ${formatPctHtml(cur.expPoly[idx], prev.expPoly[idx], prev.hasData)} | YoY: ${formatPctHtml(cur.expPoly[idx], yoy.expPoly[idx], yoy.hasData)}`
+      : `YoY: ${formatPctHtml(cur.expPoly[idx], yoy.expPoly[idx], yoy.hasData)}`;
 
-    const curImpT = cur.impPoly[idx];
-    const curExpT = cur.expPoly[idx];
-    const yoyImpT = yoy.hasData ? yoy.impPoly[idx] : 0;
-    const yoyExpT = yoy.hasData ? yoy.expPoly[idx] : 0;
+    document.getElementById(`hdrImp_${idx}`).innerHTML =
+      `<strong>Import</strong> ${impKT} kton<div class="poly-half-trend">${impTrendStr}</div>`;
+    document.getElementById(`hdrExp_${idx}`).innerHTML =
+      `<strong>Export</strong> ${expKT} kton<div class="poly-half-trend">${expTrendStr}</div>`;
 
-    document.getElementById(`polyBadge_${idx}`).innerHTML =
-      `Imp YoY: ${formatPctHtml(curImpT, yoyImpT, yoy.hasData)} | Exp YoY: ${formatPctHtml(curExpT, yoyExpT, yoy.hasData)}`;
+    renderHalfBar(`barImp_${idx}`, impBarsAll[idx], "#C5972C", yCeiling, true, spec.prevLabel);
+    renderHalfBar(`barExp_${idx}`, expBarsAll[idx], "#836953", yCeiling, false, spec.prevLabel);
 
     poly8ExportRows.push({
       polymer: pName,
-      imp_tons: Math.round(curImpT),
-      imp_yoy: formatPctPlain(curImpT, yoyImpT, yoy.hasData),
-      exp_tons: Math.round(curExpT),
-      exp_yoy: formatPctPlain(curExpT, yoyExpT, yoy.hasData)
+      imp_tons: Math.round(cur.impPoly[idx]),
+      imp_prev: spec.prevLabel ? formatPctPlain(cur.impPoly[idx], prev.impPoly[idx], prev.hasData) : "-",
+      imp_yoy: formatPctPlain(cur.impPoly[idx], yoy.impPoly[idx], yoy.hasData),
+      exp_tons: Math.round(cur.expPoly[idx]),
+      exp_prev: spec.prevLabel ? formatPctPlain(cur.expPoly[idx], prev.expPoly[idx], prev.hasData) : "-",
+      exp_yoy: formatPctPlain(cur.expPoly[idx], yoy.expPoly[idx], yoy.hasData)
     });
   });
 
@@ -809,10 +890,10 @@ function exportCSV() {
     `PEIT FOCUS - Major Polymers Overview (${currentPeriodTitle})`,
     "",
     "SECTION 1: 8 MAJOR POLYMERS SUMMARY (TONS)",
-    "Polymer,Import Volume (t),Import YoY,Export Volume (t),Export YoY"
+    "Polymer,Import Volume (t),Import Prev,Import YoY,Export Volume (t),Export Prev,Export YoY"
   ];
   exportSnapshot.poly8Rows.forEach(r => {
-    lines.push(`"${r.polymer}",${r.imp_tons},"${r.imp_yoy}",${r.exp_tons},"${r.exp_yoy}"`);
+    lines.push(`"${r.polymer}",${r.imp_tons},"${r.imp_prev}","${r.imp_yoy}",${r.exp_tons},"${r.exp_prev}","${r.exp_yoy}"`);
   });
 
   lines.push("", "SECTION 2: REGION DISTRIBUTION - IMPORT", "Region,Volume (t),Share (%)");
@@ -834,11 +915,11 @@ function exportExcel() {
 
   const p8Data = [
     [`8 Major Polymers Trade Summary (${currentPeriodTitle})`],
-    ["Polymer", "Import Volume (t)", "Import YoY", "Export Volume (t)", "Export YoY"],
-    ...exportSnapshot.poly8Rows.map(r => [r.polymer, r.imp_tons, r.imp_yoy, r.exp_tons, r.exp_yoy])
+    ["Polymer", "Import Volume (t)", "Import Prev", "Import YoY", "Export Volume (t)", "Export Prev", "Export YoY"],
+    ...exportSnapshot.poly8Rows.map(r => [r.polymer, r.imp_tons, r.imp_prev, r.imp_yoy, r.exp_tons, r.exp_prev, r.exp_yoy])
   ];
   const ws1 = XLSX.utils.aoa_to_sheet(p8Data);
-  ws1["!cols"] = [{ wch: 16 }, { wch: 18 }, { wch: 14 }, { wch: 18 }, { wch: 14 }];
+  ws1["!cols"] = [{ wch: 16 }, { wch: 16 }, { wch: 12 }, { wch: 12 }, { wch: 16 }, { wch: 12 }, { wch: 12 }];
   XLSX.utils.book_append_sheet(wb, ws1, "8_Major_Polymers");
 
   const regData = [
