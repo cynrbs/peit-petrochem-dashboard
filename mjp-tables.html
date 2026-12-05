@@ -5,25 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PEIT FOCUS | Major Polymer Trade by Country & Region</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --peit-navy: #1F497D;
-      --peit-blue: #418AB3;
-      --peit-green: #4BAE4F;
-      --bg-page: #E9EDF2;
+      --peit-topbar: #1B1F54;
+      --peit-navy: #2A2F7A;
+      --peit-navy-sub: #3D4494;
+      --peit-blue: #4A66A0;
+      --peit-blue-sub: #6582BA;
+      --peit-net: #2D6A6A;
+      --peit-green: #4EB857;
+      --peit-prod-bg: #E4E7F5;
+      --peit-row-alt: #F1F3FA;
+      --peit-border: #CBD5E1;
+      --bg-page: #EEF0F6;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Carlito', 'Calibri', 'Inter', 'Sarabun', sans-serif;
+      font-family: 'Inter', 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg-page);
       color: #111827;
       padding-bottom: 40px;
+      -webkit-font-smoothing: antialiased;
     }
 
     /* Top Web Navigation Bar */
     .web-topbar {
-      background: #141C4D;
+      background: var(--peit-topbar);
       color: #fff;
       padding: 12px 24px;
       display: flex;
@@ -45,9 +53,10 @@
 
     /* Control Toolbar */
     .toolbar-wrap {
-      max-width: 1440px;
+      width: 96%;
+      max-width: 1840px;
       margin: 16px auto 14px;
-      padding: 0 14px;
+      padding: 0;
     }
     .toolbar {
       background: #fff;
@@ -74,14 +83,14 @@
       font-size: 13px; font-weight: 600; color: #475569; cursor: pointer;
     }
     .seg-btn.active { background: var(--peit-navy); color: #fff; }
-    .seg-btn.dir-imp.active { background: #1F497D; color: #fff; }
-    .seg-btn.dir-exp.active { background: #2B6CB0; color: #fff; }
+    .seg-btn.dir-imp.active { background: var(--peit-navy); color: #fff; }
+    .seg-btn.dir-exp.active { background: var(--peit-blue); color: #fff; }
 
     select.ctrl-sel, input.ctrl-input {
       padding: 6px 10px; border: 1px solid #CBD5E1; border-radius: 6px;
       font-size: 13px; font-weight: 600; color: #1E293B; background: #fff;
     }
-    input.ctrl-input { font-weight: 400; width: 190px; }
+    input.ctrl-input { font-weight: 400; width: 200px; }
     .btn-dl {
       border: none; padding: 7px 13px; border-radius: 6px; font-size: 12.5px;
       font-weight: 600; cursor: pointer; color: #fff; display: inline-flex; align-items: center; gap: 5px;
@@ -90,50 +99,32 @@
     .btn-pdf:hover { background: #991B1B; }
     .btn-xlsx { background: #15803D; }
     .btn-xlsx:hover { background: #166534; }
-    .btn-csv { background: #1F497D; }
-    .btn-csv:hover { background: #16355C; }
+    .btn-csv { background: var(--peit-navy); }
+    .btn-csv:hover { background: var(--peit-topbar); }
 
-    /* Publication Sheet Container */
+    /* Publication Sheet Container (Responsive Widescreen) */
     .report-sheet {
-      max-width: 1440px;
+      width: 96%;
+      max-width: 1840px;
       margin: 0 auto;
       background: #FFFFFF;
-      padding: 26px 30px 24px;
+      padding: clamp(20px, 2vw, 34px) clamp(20px, 2.5vw, 40px) clamp(18px, 1.8vw, 28px);
       box-shadow: 0 4px 18px rgba(0,0,0,0.08);
-      border-radius: 4px;
-    }
-    .pub-top-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      border-bottom: 1.5px solid #94A3B8;
-      padding-bottom: 4px;
-      margin-bottom: 8px;
-      font-size: 12px;
-      color: #475569;
-    }
-    .pub-section-tag {
-      display: inline-block;
-      background: var(--peit-green);
-      color: #fff;
-      font-weight: 700;
-      font-size: 12px;
-      padding: 2px 10px;
-      border-radius: 2px;
+      border-radius: 6px;
     }
     .pub-main-title {
-      font-size: 18px;
+      font-size: clamp(20px, 1.4vw, 26px);
       font-weight: 700;
-      color: #1F497D;
-      margin-bottom: 12px;
+      color: var(--peit-navy);
+      margin-bottom: 14px;
     }
 
     /* Table Styling */
     .table-block-title {
-      font-size: 14.5px;
+      font-size: clamp(15px, 1.02vw, 18px);
       font-weight: 700;
-      color: #1F497D;
-      margin: 14px 0 6px;
+      color: var(--peit-navy);
+      margin: 16px 0 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -141,16 +132,16 @@
     .table-responsive {
       width: 100%;
       overflow-x: auto;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
     table.mjp-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 11.5px;
-      line-height: 1.25;
+      font-size: clamp(11.5px, 0.74vw, 13.5px);
+      line-height: 1.3;
     }
     table.mjp-table th, table.mjp-table td {
-      padding: 3.5px 5px;
+      padding: clamp(3.5px, 0.28vw, 5px) clamp(5px, 0.4vw, 8px);
       border: 0.5px solid #CBD5E1;
       white-space: nowrap;
     }
@@ -160,8 +151,8 @@
       z-index: 2;
     }
     table.mjp-table th.col-entity {
-      background: #D9E1F2;
-      color: #1F497D;
+      background: var(--peit-prod-bg);
+      color: var(--peit-navy);
       font-weight: 700;
       text-align: left;
       min-width: 175px;
@@ -180,42 +171,42 @@
       transition: filter 0.12s ease;
     }
     th.sortable:hover {
-      filter: brightness(1.15);
+      filter: brightness(1.12);
     }
     .sort-ind {
-      font-size: 9.5px;
+      font-size: 0.78em;
       margin-left: 3px;
-      opacity: 0.85;
+      opacity: 0.75;
     }
 
-    /* Alternating Group Headers */
-    .th-grp-even { background: #1F497D; color: #FFFFFF; font-weight: 700; text-align: center; }
-    .th-grp-odd  { background: #365F91; color: #FFFFFF; font-weight: 700; text-align: center; }
-    .th-grp-tot  { background: #1E3A2F; color: #FFFFFF; font-weight: 700; text-align: center; }
+    /* Alternating Group Headers (PEIT CI Palette) */
+    .th-grp-even { background: var(--peit-navy); color: #FFFFFF; font-weight: 700; text-align: center; }
+    .th-grp-odd  { background: var(--peit-blue); color: #FFFFFF; font-weight: 700; text-align: center; }
+    .th-grp-tot  { background: var(--peit-net); color: #FFFFFF; font-weight: 700; text-align: center; }
 
-    .th-sub-even { background: #2F5597; color: #FFFFFF; font-weight: 700; text-align: right; font-size: 11px; }
-    .th-sub-odd  { background: #4A7EBB; color: #FFFFFF; font-weight: 700; text-align: right; font-size: 11px; }
-    .th-sub-tot  { background: #2E5A44; color: #FFFFFF; font-weight: 700; text-align: right; font-size: 11px; }
+    .th-sub-even { background: var(--peit-navy-sub); color: #FFFFFF; font-weight: 700; text-align: right; }
+    .th-sub-odd  { background: var(--peit-blue-sub); color: #FFFFFF; font-weight: 700; text-align: right; }
+    .th-sub-tot  { background: #3B7E7E; color: #FFFFFF; font-weight: 700; text-align: right; }
     .th-sub-tot.pct { text-align: center; }
 
     /* Zebra striping every 5 rows */
-    table.mjp-table tbody tr.band-alt td { background-color: #F3F6FA; }
+    table.mjp-table tbody tr.band-alt td { background-color: var(--peit-row-alt); }
     table.mjp-table tbody tr:hover td { background-color: #FEF9C3; }
 
     /* Total Row at Bottom */
     table.mjp-table tbody tr.total-row td {
-      background-color: #D9E1F2 !important;
-      color: #1F497D;
+      background-color: var(--peit-prod-bg) !important;
+      color: var(--peit-navy);
       font-weight: 700;
-      border-top: 1.5px solid #1F497D;
-      border-bottom: 1.5px solid #1F497D;
-      padding-top: 5px;
-      padding-bottom: 5px;
+      border-top: 1.5px solid var(--peit-navy);
+      border-bottom: 1.5px solid var(--peit-navy);
+      padding-top: 6px;
+      padding-bottom: 6px;
     }
 
-    td.col-num { text-align: right; font-variant-numeric: tabular-nums; color: #111827; }
-    td.col-tot-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; background-color: #F0FDF4; }
-    td.col-tot-pct { text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; background-color: #F0FDF4; }
+    td.col-num { text-align: right; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; color: #111827; }
+    td.col-tot-num { text-align: right; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; font-weight: 700; background-color: #EEF9EF; }
+    td.col-tot-pct { text-align: center; font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; font-weight: 700; background-color: #EEF9EF; }
 
     .trend-up { color: #15803D; }
     .trend-down { color: #C00000; }
@@ -223,21 +214,37 @@
 
     /* Footnotes */
     .pub-footnotes {
-      margin-top: 10px;
-      font-size: 11px;
+      margin-top: 12px;
+      font-size: clamp(12px, 0.8vw, 14px);
       color: #334155;
       line-height: 1.45;
     }
+    .footnotes-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 8px;
+      row-gap: 2px;
+      align-items: start;
+    }
+    .notes-label { font-weight: 700; white-space: nowrap; }
+    .notes-list { margin: 0; padding: 0; list-style: none; }
+    .notes-list li { display: flex; align-items: flex-start; gap: 5px; }
+    .notes-num { flex-shrink: 0; min-width: 1.2em; }
 
     @media print {
-      body { background: #fff; padding: 0; }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body { background: #fff; margin: 0; padding: 0; width: 100%; }
       .web-topbar, .toolbar-wrap, .no-print, .sort-ind { display: none !important; }
-      .report-sheet { box-shadow: none; padding: 3mm 4mm; max-width: 100%; width: 100%; }
+      .report-sheet { box-shadow: none; border-radius: 0; margin: 0; padding: 0; max-width: 100%; width: 100%; }
       table.mjp-table { font-size: 7pt; line-height: 1.12; }
       table.mjp-table th, table.mjp-table td { padding: 1.5px 3px; }
       table.mjp-table th.col-entity, table.mjp-table td.col-entity { position: static; }
       table.mjp-table thead { display: table-header-group; }
-      @page { size: A4 landscape; margin: 5mm; }
+      .pub-footnotes { font-size: 7.5pt; margin-top: 8px; }
+      @page { size: A4 landscape; margin: 6mm; }
     }
   </style>
 </head>
@@ -253,11 +260,12 @@
     <a href="hs-report.html">2. Trade by HS Code</a>
     <a href="mjp-overview.html">3. Major Polymer Trade</a>
     <a href="dependency.html">4. Dependency & Risk Matrix</a>
+    <a href="dependency-v2.html">4b. Dependency Risk (v2)</a>
     <a href="mjp-tables.html" class="active">5. Major Polymers Tables</a>
   </div>
 </div>
 
-<div class="no-print" style="max-width:1320px; margin:16px auto 0; padding:0 14px;"><div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; padding:12px 16px; box-shadow:0 1px 3px rgba(0,0,0,0.06);"><div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;"><a href="index.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#1F497D;">1. Petrochemical Trade</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Key Petrochemical Trade Summary</div></a><a href="hs-report.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#1F497D;">2. Trade by HS Code</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Trade by Product & Derivatives</div></a><a href="mjp-overview.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#1F497D;">3. Major Polymer Trade</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Major Polymer Trade Overview</div></a><a href="dependency.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#1F497D;">4. Dependency & Risk Matrix</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Market Concentration & Regional Dependency Matrix</div></a><a href="mjp-tables.html" style="text-decoration:none; background:#F0FDF4; border:2px solid #4BAE4F; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#1F497D;">5. Major Polymers Tables<span style="background:#4BAE4F; color:#fff; font-size:10px; padding:1px 6px; border-radius:4px; margin-left:6px; white-space:nowrap;">Active</span></div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Import Sources & Export Destinations by Country/Region</div></a></div></div></div>
+<div class="no-print" style="width:96%; max-width:1840px; margin:16px auto 0; padding:0;"><div style="background:#FFFFFF; border:1px solid #CBD5E1; border-radius:10px; padding:12px 16px; box-shadow:0 1px 3px rgba(0,0,0,0.06);"><div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px;"><a href="index.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#2A2F7A;">1. Petrochemical Trade</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Key Petrochemical Trade Summary</div></a><a href="hs-report.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#2A2F7A;">2. Trade by HS Code</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Trade by Product & Derivatives</div></a><a href="mjp-overview.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#2A2F7A;">3. Major Polymer Trade</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Major Polymer Trade Overview</div></a><a href="dependency.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#2A2F7A;">4. Dependency & Risk Matrix</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Market Concentration & Regional Dependency Matrix</div></a><a href="dependency-v2.html" style="text-decoration:none; background:#FFFFFF; border:1px solid #CBD5E1; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#2A2F7A;">4b. Dependency Risk (v2)</div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Executive Risk Scorecard & Concentration Snapshot</div></a><a href="mjp-tables.html" style="text-decoration:none; background:#EEF9EF; border:2px solid #4EB857; border-radius:8px; padding:10px 12px; display:block; transition:all 0.15s;"><div style="font-size:13px; font-weight:700; color:#2A2F7A;">5. Major Polymers Tables<span style="background:#4EB857; color:#fff; font-size:10px; padding:1px 6px; border-radius:4px; margin-left:6px; white-space:nowrap;">Active</span></div><div style="font-size:11.5px; color:#475569; margin-top:3px;">Import Sources & Export Destinations by Country/Region</div></a></div></div></div>
 <div class="toolbar-wrap">
   <div class="toolbar">
     <div class="ctrl-left">
@@ -285,11 +293,6 @@
 </div>
 
 <div class="report-sheet">
-  <div class="pub-top-meta">
-    <div><span class="pub-section-tag">II. Petrochemical</span></div>
-    <div id="pubIssueDate">PEIT FOCUS Statistics</div>
-  </div>
-
   <div class="pub-main-title" id="mainPageTitle">Major Polymer Import Sources</div>
 
   <!-- TABLE 1: BY COUNTRY -->
@@ -316,9 +319,17 @@
   </div>
 
   <div class="pub-footnotes">
-    <div><strong>Source:</strong> Ministry of Commerce</div>
-    <div><strong>Notes:</strong> 1. Polymer classification follows HS descriptions; minor variations may occur. &nbsp; 2. Figures are preliminary, final figures are compiled and confirmed by Ministry of Commerce at year-end.</div>
-    <div style="padding-left:36px;">3. "-" indicates no import or export. &nbsp; 4. "0" indicates quantities of less than 0.5 ton and/or values of less than THB 500.</div>
+    <div class="footnotes-grid">
+      <div class="notes-label">Source:</div>
+      <div>Ministry of Commerce</div>
+      <div class="notes-label">Notes:</div>
+      <ol class="notes-list">
+        <li><span class="notes-num">1.</span><span>Polymer classification follows HS descriptions; minor variations may occur.</span></li>
+        <li><span class="notes-num">2.</span><span>Figures are preliminary, final figures are compiled and confirmed by Ministry of Commerce at year-end.</span></li>
+        <li><span class="notes-num">3.</span><span>"-" indicates no import or export.</span></li>
+        <li><span class="notes-num">4.</span><span>"0" indicates quantities of less than 0.5 ton and/or values of less than THB 500.</span></li>
+      </ol>
+    </div>
   </div>
 </div>
 
@@ -642,7 +653,6 @@ function recomputeAndRender() {
   const isImp = currentDir === "Import";
   const valLabel = isImp ? "CIF Value" : "FOB Value";
 
-  document.getElementById("pubIssueDate").textContent = currentPeriodTitle;
   document.getElementById("mainPageTitle").textContent = isImp
     ? `Major Polymer Import Sources (${currentPeriodTitle})`
     : `Major Polymer Export Destinations (${currentPeriodTitle})`;
